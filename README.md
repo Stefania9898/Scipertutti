@@ -2,9 +2,9 @@
 
 Sito: https://www.scipertutti.it
 
-© 2026 Sciare per Tutti. Tutti i diritti riservati.
+© 2026 Stefania Ansaldi. Tutti i diritti riservati.
 
-Testi, immagini, video, mappe e impaginazione di questo sito appartengono a Sciare per Tutti, salvo dove è indicata un'altra fonte. Non è consentito copiarli, ripubblicarli o usarli, in tutto o in parte, senza autorizzazione scritta.
+Testi, immagini, video, mappe e impaginazione di questo sito appartengono a Stefania Ansaldi, salvo dove è indicata un'altra fonte. Non è consentito copiarli, ripubblicarli o usarli, in tutto o in parte, senza autorizzazione scritta.
 
 Restano dei rispettivi titolari, con le loro licenze, i dati di terzi citati nel sito, per esempio:
 - impianti, piste, rifugi e paesi: © collaboratori di OpenStreetMap (licenza ODbL);
