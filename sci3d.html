@@ -209,7 +209,7 @@ h3{font:700 16px/1.2 var(--f-body);margin:14px 0 6px}
 </style>
 <div id="load"><div><h2 id="lt">Mappa <em>3D</em></h2><p id="lm">Carico il terreno…</p><div id="bar"><i></i></div></div></div>
 <button class="btn pr" id="stop">■ Ferma la discesa</button>
-<div id="farst" class="off" role="status">Carico le montagne del Trentino…</div>
+<div id="farst" class="off" role="status">Carico le montagne intorno…</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -233,7 +233,10 @@ const TIX='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
 const SKIS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 3l4 17M13 3l4 17M5 20h7M12 20h7"/></svg>';
 const FORK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg>';
 const slug=(location.hash||'#folgaria-fiorentini').slice(1).replace(/[^a-z0-9-]/g,'')||'folgaria-fiorentini';
-const base='sci3d/'+slug+'/';
+const H3D=/*H3D*/{"3-cime-3-zinnen-dolomiti-monte-elmo-orto-del-toro-croda-rossa-passo-monte-croce":1,"ala-di-stura":1,"alagna-valsesia-gressoney-la-trinite-champoluc-frachey-monterosa-ski":1,"alpe-cermis-cavalese":1,"alpe-cialma-locana":1,"alpe-del-nevegal":3,"alpe-devero-baceno":1,"alpe-di-mera-scopello":1,"alpe-di-siusi-seiser-alm":1,"alpe-lusia-moena-bellamonte":1,"alpe-teglio-prato-valentino":1,"alta-badia":1,"altopiano-di-brentonico-polsa-san-valentino":1,"aprica":1,"arabba-marmolada":1,"auronzo-di-cadore-monte-agudo":1,"baranci-haunold-san-candido-innichen":1,"bardonecchia":1,"belpiano-schoeneben-malga-san-valentino-haideralm":1,"belvedere-col-rodella-ciampac-buffaure-canazei-campitello-alba-pozza-di-fassa":1,"biancoia-conco":1,"bielmonte":1,"bormio-cima-bianca":1,"borno-monte-altissimo":1,"braies-prags":1,"carezza":1,"catinaccio-ciampedie-vigo-di-fassa-pera-di-fassa":1,"chanavey":1,"cima-piazzi-san-colombano-isolaccia-oga":1,"civetta-alleghe-selva-di-cadore-palafavera-zoldo":1,"colere":1,"corno-del-renon-rittner-horn-renon-ritten":2,"cortina-dampezzo":2,"domobianca":1,"entracque":2,"far-alpi-cuneo":1,"far-alpi-ovest":1,"far-appennino-centro":1,"far-appennino-nord":1,"far-dolomiti":1,"far-friuli":1,"far-lombardia":1,"far-sicilia":1,"far-sud":1,"far-trentino":1,"folgaria-fiorentini":1,"foppolo-carona-brembo-ski":2,"forcola-trafoi-stelvio":2,"garessio-2000":2,"ghiacciaio-val-senales":2,"gitschberg-jochtal":2,"kaberlaba":1,"klausberg-skiworld-ahrntal":2,"ladurns":2,"lagorai-passo-brocon-castello-tesino":1,"latemar-obereggen-pampeago-predazzo":1,"lavarone":1,"lemelette-gallio":1,"livigno":2,"lizzola":2,"lurisia-monte-pigna":3,"macugnaga":2,"madonna-di-campiglio-pinzolo-folgarida-marilleva":2,"maseben-vallelunga-langtaufers":2,"merano-2000":2,"misurina-passo-tre-croci":2,"mondole-ski-artesina-frabosa-soprana-prato-nevoso":3,"monte-avena":2,"monte-baldo-malcesine-pra-alpesina":2,"monte-bondone":2,"monte-cavallo-rosskopf-vipiteno-sterzing":2,"monte-di-watles-malles-venosta-mals":2,"monte-pora":2,"monte-verena-mezzaselva-di-roana":2,"montecampione-alpiaz-prato-secondino-plan-di-montecampione":2,"mottarone":2,"oclini":2,"ollomont":2,"padola-ski-area-comelico":2,"paganella-andalo":2,"palot-pisogne":2,"panarotta-2002-valsugana":2,"passo-dello-stelvio-stilfserjoch":1,"passo-maniva":2,"passo-rolle":2,"passo-san-pellegrino-falcade":2,"pejo-3000":2,"pescegallo-valgerola":2,"pian-mune-paesana":3,"pian-neiretto":3,"piana-di-vigezzo-craveggia-santa-maria-maggiore":2,"piani-di-bobbio":2,"piazzatorre":2,"plan-de-corones-kronplatz":2,"plan-moso-in-passiria":2,"plose-bressanone-brixen":2,"ponte-di-legno-tonale-ghiacciaio-presena-temu-pontedilegno-tonale":2,"pontechianale":3,"prali":3,"racines-giovo-ratschings-jaufen-malga-calice-kalcheralm":2,"rhemes":2,"rienza-dobbiaco-toblach":2,"riobianco-alpinwellt":2,"riserva-bianca-limone-piemonte":3,"riva-di-tures-rein-in-taufers":2,"rucas-di-bagnolo":3,"sampeyre":3,"san-domenico-alpe-ciamporino":2,"san-martino-di-castrozza":2,"san-martino-in-sarentino-reinswald":2,"san-vito-di-cadore":3,"sangiacomo-cardini-monte-alpet":3,"santa-caterina-valfurva":2,"schwemmalm":3,"speikboden-skiworld-ahrntal":3,"spiazzi-di-gromo":3,"st-gree":3,"sulden-am-ortler-solda-allortles":3,"usseglio-pian-benot":3,"val-formazza":3,"val-formica-cima-larici":3,"val-gardena-groeden":3,"valchiavenna-madesimo-campodolcino":3,"valgrisenche":3,"valmalenco-alpe-palu":3,"via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro":3}/*H3D*/;
+const hostOf=k=>{const n=H3D[k];return n?'https://stefania9898.github.io/Scipertutti-3d-'+n+'/':'sci3d/'};
+const base=hostOf(slug)+slug+'/';
+const bigTex=()=>{try{const c=document.createElement('canvas');const g=c.getContext('webgl2')||c.getContext('webgl');return !isMob&&g&&g.getParameter(g.MAX_TEXTURE_SIZE)>=8192&&!(navigator.connection&&navigator.connection.saveData)}catch(e){return false}};
 $('back').href='index.html#mappa='+slug;$('back').addEventListener('click',()=>{try{sessionStorage.setItem('spt-nav','mappa='+slug)}catch(e){}});
 const isMob=matchMedia('(max-width:760px)').matches;
 const prog={};const setP=(k,v,msg)=>{prog[k]=v;const t=Object.values(prog);$('bar').firstChild.style.width=(t.reduce((a,b)=>a+b,0)/4*100)+'%';if(msg)$('lm').textContent=msg};
@@ -250,7 +253,7 @@ const to2d=()=>{try{sessionStorage.setItem('spt-2d',slug);sessionStorage.setItem
 (async()=>{
 try{
 setP('d',0,'Carico il terreno…');
-const [dj,demB,texB,forB]=await Promise.all([fetch(base+'data.json').then(r=>r.json()).then(j=>{setP('j',1);return j}),getBytes(base+'dem.png','d'),getBytes(base+'tex.jpg','t'),getBytes(base+'forest.png','f')]);
+const [dj,demB,texB,forB]=await Promise.all([fetch(base+'data.json').then(r=>r.json()).then(j=>{setP('j',1);return j}),getBytes(base+'dem.png','d'),getBytes(base+(bigTex()?'tex.jpg':'tex4k.jpg'),'t'),getBytes(base+'forest.png','f')]);
 D=dj;$('ttl').textContent=D.title;$('lt').innerHTML=esc(D.title.split(' - ').pop())+' <em>3D</em>';document.title='Mappa 3D · '+D.title;
 const g=D.geo;NX=g.NX;NY=g.NY;WM=g.WM;HM=g.HM;
 $('lm').textContent='Modello le vette…';
@@ -274,7 +277,7 @@ function build(texImg,FM,FW,FH){
   scene.fog=new THREE.Fog(0xdde8f3,9000,26000);
   camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,10,60000);
   // terreno
-  const SX=isMob?383:511,SY=Math.round(SX*NY/NX);
+  const SX=Math.min(NX-1,isMob?511:1023),SY=Math.min(NY-1,Math.round(SX*NY/NX));
   const geo=new THREE.PlaneGeometry(WM,HM,SX,SY);geo.rotateX(-Math.PI/2);
   const pa=geo.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,hAt(pa.getX(i),pa.getZ(i)));geo.computeVertexNormals();
   const tex=new THREE.Texture(texImg);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
@@ -309,7 +312,7 @@ function arrows(){const by={};for(const p of PL){const c=(by[p.d]=by[p.d]||[]);f
 function hMesh(x,z){const gx=(x+WM/2)/WM*MG.SX,gy=(z+HM/2)/HM*MG.SY;const x0=Math.max(0,Math.min(MG.SX-1,Math.floor(gx))),y0=Math.max(0,Math.min(MG.SY-1,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const W1=MG.SX+1,i=y0*W1+x0,Y=MG.y;return fx+fy<=1?Y[i]+(Y[i+1]-Y[i])*fx+(Y[i+W1]-Y[i])*fy:Y[i+W1+1]+(Y[i+W1]-Y[i+W1+1])*(1-fx)+(Y[i+1]-Y[i+W1+1])*(1-fy)}
 function drape(s){const out=[];for(let i=0;i<s.length;i++){const[a0,b0]=s[i];if(i>0){const[pa,pb]=s[i-1];const d=Math.hypot(a0-pa,b0-pb),n=Math.max(1,Math.floor(d/8));for(let k=1;k<n;k++){const x=pa+(a0-pa)*k/n,z=pb+(b0-pb)*k/n;out.push(x,hMesh(x,z)+3.5,z)}}out.push(a0,hMesh(a0,b0)+3.5,b0)}return out}
 function trees(FM,FW,FH){
-  const N=isMob?22000:60000;const cone=new THREE.ConeGeometry(5.2,17,6,1);cone.translate(0,12,0);const trunk=new THREE.CylinderGeometry(1,1.2,5,5);trunk.translate(0,2.5,0);
+  const N=isMob?22000:120000;const cone=new THREE.ConeGeometry(5.2,17,6,1);cone.translate(0,12,0);const trunk=new THREE.CylinderGeometry(1,1.2,5,5);trunk.translate(0,2.5,0);
   const col=(g,c)=>{const a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<g.attributes.position.count;i++){const y=g.attributes.position.getY(i);const cc=c(y);a.set([cc.r,cc.g,cc.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(a,3))};
   const dk=new THREE.Color('#1f4a33'),sn=new THREE.Color('#e9f0f6'),br=new THREE.Color('#4a3a2c');col(cone,y=>y>17?sn:dk);col(trunk,()=>br);
   const tg=mergeGeometries([cone,trunk]);const mat=new THREE.MeshLambertMaterial({vertexColors:true});
@@ -450,9 +453,9 @@ function openLift(l){selectObj({t:'l',o:l});const sv=[...l.servesSet].filter(p=>
 function openPoi(r){selectObj({t:'r',o:r});showDet(head(r.ty.toUpperCase(),'#8a5a2b',`<span class="ico" style="background:var(--rif)">${FORK.replace('<svg','<svg width="20" height="20"')}</span>`,r.n,`Quota ${fmt(r.p[2]||0)} m`)+(r.web&&r.web.length?r.web.map(w=>`<p><a href="${esc(w)}" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,''))}</a></p>`).join(''):'')+`<p class="note">Fonte: OpenStreetMap e Overture Maps. Orari e accessibilità da verificare con il locale.</p>`);focusPts([[r.p[0],r.p[1]]],700)}
 function openPark(k){selectObj({t:'k',o:k});showDet(head('PARCHEGGIO','#1f5fbf','<span class="ico" style="background:var(--park)">P</span>',k.n==='Parcheggio'?'Parcheggio vicino a '+k.near:k.n,`${fmt(k.dm)} m dalla partenza di ${esc(k.near)}`)+`<div class="kv"><div><small>Posti</small><b>${k.cap?esc(k.cap):'non indicati'}</b></div><div><small>Posti disabili</small><b>${k.dis?esc(k.dis):'non indicati'}</b></div></div><p class="note">Fonte: OpenStreetMap. "Non indicati" vuol dire che la mappa non li riporta, non che manchino.</p>`);focusPts([[k.p[0],k.p[1]]],700)}
 async function loadFar(){
-  const fb='sci3d/trentino/';const st=$('farst');st.classList.remove('off');
+  const pk=(D.geo&&D.geo.far)||'trentino';const fb=D.geo&&D.geo.far?hostOf('far-'+pk)+'far-'+pk+'/':'sci3d/trentino/';const st=$('farst');st.classList.remove('off');
   try{
-    const [fj,dI,tI]=await Promise.all([fetch(fb+'far.json').then(r=>{if(!r.ok)throw new Error('far');return r.json()}),fetch(fb+'dem.png').then(r=>r.blob()).then(loadImg),fetch(fb+'tex.jpg').then(r=>r.blob()).then(loadImg)]);
+    const [fj,dI,tI]=await Promise.all([fetch(fb+'far.json').then(r=>{if(!r.ok)throw new Error('far');return r.json()}),fetch(fb+'dem.png').then(r=>r.blob()).then(loadImg),fetch(fb+(bigTex()&&D.geo.far?'tex.jpg':D.geo.far?'tex4k.jpg':'tex.jpg')).then(r=>r.blob()).then(loadImg)]);
     {const O=D.geo.off||[0,0],me=D.slug,sh=p=>[p[0]-O[0],p[1]-O[1]];const g0=fj.geo;g0.X0-=O[0];g0.X1-=O[0];g0.Z0-=O[1];g0.Z1-=O[1];
      const mi=fj.comp.findIndex(c=>c.s===me);
      for(const k in fj.pist)fj.pist[k]=fj.pist[k].filter(a=>a[0]!==mi).map(a=>{const o=[];for(let i=1;i<a.length;i+=2)o.push(a[i]-O[0],a[i+1]-O[1]);return o});
@@ -462,7 +465,7 @@ async function loadFar(){
     const g=fj.geo;const cv=document.createElement('canvas');cv.width=g.NX;cv.height=g.NY;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(dI,0,0);const px=cx.getImageData(0,0,g.NX,g.NY).data;
     const E=new Float32Array(g.NX*g.NY);for(let i=0;i<E.length;i++)E[i]=px[i*4]*256+px[i*4+1]-32768;
     const eAt=(x,z)=>{const gx=(x-g.X0)/(g.X1-g.X0)*(g.NX-1),gy=(z-g.Z0)/(g.Z1-g.Z0)*(g.NY-1);const x0=Math.max(0,Math.min(g.NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(g.NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*g.NX+x0;return(E[i]*(1-fx)+E[i+1]*fx)*(1-fy)+(E[i+g.NX]*(1-fx)+E[i+g.NX+1]*fx)*fy};
-    const w=g.X1-g.X0,h=g.Z1-g.Z0;const SX=isMob?420:760,SY=Math.round(SX*h/w);
+    const w=g.X1-g.X0,h=g.Z1-g.Z0;const SX=Math.min(g.NX-1,isMob?420:1023),SY=Math.min(g.NY-1,Math.round(SX*h/w));
     const geo=new THREE.PlaneGeometry(w,h,SX,SY);geo.rotateX(-Math.PI/2);geo.translate(g.X0+w/2,0,g.Z0+h/2);
     const pa=geo.attributes.position;const Y=new Float32Array(pa.count);const R2=2*6371000;
     for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=eAt(x,z)-(x*x+z*z)/R2;pa.setY(i,y);Y[i]=y}
@@ -494,10 +497,11 @@ async function loadFar(){
     labels.sort((a,b)=>b.pr-a.pr);
     BND=[g.X0+3000,g.X1-3000,g.Z0+3000,g.Z1-3000];
     controls.maxDistance=150000;camera.far=420000;scene.fog=new THREE.Fog(0xdde8f3,30000,170000);camera.updateProjectionMatrix();
-    {const O=fj.O,v=(n,c,t)=>({n,sub:'',cam:[c[0]-O[0],c[1],c[2]-O[1]],tg:[t[0]-O[0],t[1],t[2]-O[1]]});D.views.push(v('Tutto il Trentino',[14000,34000,42000],[-9000,1200,-24000]),v('Dolomiti',[42000,14000,-30000],[33000,2200,-52000]),v('Brenta e Adamello',[-4000,11000,-14000],[-30000,2300,-30000]))}
-    const vb=$('views');D.views.slice(-3).forEach((v,j)=>{const b=document.createElement('button');b.className='chip';b.dataset.v=D.views.length-3+j;b.innerHTML=esc(v.n);vb.appendChild(b)});
+    const FV=fj.views||[{n:'Tutto il Trentino',cam:[14000,34000,42000],tg:[-9000,1200,-24000]},{n:'Dolomiti',cam:[42000,14000,-30000],tg:[33000,2200,-52000]},{n:'Brenta e Adamello',cam:[-4000,11000,-14000],tg:[-30000,2300,-30000]}];
+    {const O=fj.O;for(const f of FV)D.views.push({n:f.n,sub:'',cam:[f.cam[0]-O[0],f.cam[1],f.cam[2]-O[1]],tg:[f.tg[0]-O[0],f.tg[1],f.tg[2]-O[1]]})}
+    const vb=$('views');D.views.slice(-FV.length).forEach((v,j)=>{const b=document.createElement('button');b.className='chip';b.dataset.v=D.views.length-FV.length+j;b.innerHTML=esc(v.n);vb.appendChild(b)});
     $('sub').textContent+=` · intorno ${fj.comp.length} altri comprensori`;
-    setMode(MODE);st.textContent='Montagne del Trentino caricate';setTimeout(()=>st.classList.add('off'),1800);dirty=true;
+    setMode(MODE);st.textContent='Montagne intorno caricate'+(fj.title?': '+fj.title:'');setTimeout(()=>st.classList.add('off'),1800);dirty=true;
   }catch(e){console.error(e);st.textContent='Non riesco a caricare le montagne intorno.';setTimeout(()=>st.classList.add('off'),4000)}
 }
 function openComp(c){selectObj({t:'c',o:c});const url='index.html#mappa='+c.s;
