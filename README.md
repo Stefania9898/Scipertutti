@@ -9,3 +9,5 @@ Testi, immagini, video, mappe e impaginazione di questo sito appartengono a Stef
 Restano dei rispettivi titolari, con le loro licenze, i dati di terzi citati nel sito, per esempio:
 - impianti, piste, rifugi e paesi: © collaboratori di OpenStreetMap (licenza ODbL);
 - dati e mappe delle stazioni sciistiche: fonti ufficiali indicate nelle singole pagine.
+- caratteri Atkinson Hyperlegible (© 2020 Braille Institute of America, Inc.) e Barlow Condensed (© 2017 The Barlow Project Authors): SIL Open Font License 1.1, testi in `fonts/`;
+- librerie Leaflet (BSD-2) e three.js (MIT): testi delle licenze in `vendor/`.
