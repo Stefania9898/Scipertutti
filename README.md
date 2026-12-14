@@ -1,4 +1,4 @@
-# Sciare per Tutti
+# Sci per Tutti
 
 Sito: https://www.scipertutti.it
 
