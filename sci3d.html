@@ -257,7 +257,7 @@ const isMob=matchMedia('(max-width:760px)').matches;
 const prog={};const setP=(k,v,msg)=>{prog[k]=v;const t=Object.values(prog);$('bar').firstChild.style.width=(t.reduce((a,b)=>a+b,0)/4*100)+'%';if(msg)$('lm').textContent=msg};
 async function getBytes(u,k){let r;for(let i=0;;i++){try{r=await fetch(i?u+(u.includes('?')?'&':'?')+'r='+i:u);if(r.ok||i>=2)break}catch(e){if(i>=2)throw e}await new Promise(z=>setTimeout(z,800*(i+1)))}if(!r.ok)throw new Error(u);const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();const ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;setP(k,len?got/len:Math.min(.9,got/2e6))}setP(k,1);return new Blob(ch)}
 const loadImg=b=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b)});
-let D,H,NX,NY,WM,HM,EX=1.0,CURP=null;
+let D,H,NX,NY,WM,HM,EX=1.0,CURP=null,VI=0;
 function partOf(v){return v&&v.sub==='dalla partenza'?(D.parts||[]).find(q=>'▲ '+q.n===v.n)||null:null}
 function hAt(x,z){const gx=(x+WM/2)/WM*NX-.5,gy=(z+HM/2)/HM*NY-.5;const x0=Math.max(0,Math.min(NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*NX+x0;return ((H[i]*(1-fx)+H[i+1]*fx)*(1-fy)+(H[i+NX]*(1-fx)+H[i+NX+1]*fx)*fy)*EX}
 let F=null,BND=null;
@@ -271,6 +271,12 @@ try{
 setP('d',0,'Carico il terreno…');
 const [dj,demB,texB,forB]=await Promise.all([fetch(base+'data.json').then(r=>r.json()).then(j=>{setP('j',1);return j}),getBytes(base+'dem.png','d'),getBytes(base+(bigTex()?'tex.jpg':'tex4k.jpg'),'t'),getBytes(base+'forest.png','f')]);
 D=dj;{const nz=x=>String(x||'').toLowerCase().replace(/^▲\s*/,'').trim(),PN=(D.parts||[]).map(q=>nz(q.n));D.views=D.views.filter(v=>v.sub==='dalla partenza'||(v.sub!=='dal parcheggio'&&!PN.some(n=>n&&(n.includes(nz(v.n))||nz(v.n).includes(n)))))}
+{const LF=D.lifts||[];let ux=0,uz=0;LF.forEach(l=>{ux+=l.b[0]-l.a[0];uz+=l.b[1]-l.a[1]});let un=Math.hypot(ux,uz);if(un<1){ux=0;uz=-1;un=1}ux/=un;uz/=un;CU=[ux,uz];const rx=-uz,rz=ux,P=[];if(!(D.pistes||[]).length)LF.forEach(l=>{P.push([l.a[0],l.a[1],l.a[2]],[l.b[0],l.b[1],l.b[2]])});(D.pistes||[]).forEach(p=>(p.segs||[]).forEach(g=>g.forEach((q,k)=>{if(k%4===0)P.push([q[0],q[1],null])})));
+ if(P.length){let r0=1e9,r1=-1e9,u0=1e9,u1=-1e9,hs=0,hn=0;for(const q of P){const r=q[0]*rx+q[1]*rz,u=q[0]*ux+q[1]*uz;r0=Math.min(r0,r);r1=Math.max(r1,r);u0=Math.min(u0,u);u1=Math.max(u1,u);if(q[2]!=null){hs+=q[2];hn++}}LF.forEach(l=>{hs+=Math.min(l.a[2],l.b[2])*.4+Math.max(l.a[2],l.b[2])*.6;hn++});
+  const W=Math.max(r1-r0,1500),Dp=Math.max(u1-u0,1000),rc=(r0+r1)/2,uc=u0+(u1-u0)*.45,cx=rc*rx+uc*ux,cz=rc*rz+uc*uz,hm=hn?hs/hn:0,asp=Math.max(1,(innerWidth-(innerWidth>760?400:0))/innerHeight),hf=Math.atan(Math.tan(22.5*Math.PI/180)*asp),phi=29*Math.PI/180,dist=Math.max(W/(2*Math.tan(hf)*.9),Dp*1.15/(2*Math.tan(22.5*Math.PI/180)),2500);
+  const sh=innerWidth>760?-200/innerWidth*W*1.1:0;
+  D.views.unshift({n:'Cartina',c:1,cam:[Math.round(cx-ux*dist*Math.cos(phi)+rx*sh),Math.round(hm+dist*Math.sin(phi)),Math.round(cz-uz*dist*Math.cos(phi)+rz*sh)],tg:[Math.round(cx+rx*sh),Math.round(hm),Math.round(cz+rz*sh)]})}}
+VI=HV!==''&&D.views[+HV+1]?+HV+1:0;
 $('ttl').textContent=D.title;$('lt').innerHTML=esc(D.title.split(' - ').pop())+' <em>3D</em>';document.title='Mappa 3D · '+D.title;
 const g=D.geo;NX=g.NX;NY=g.NY;WM=g.WM;HM=g.HM;
 $('lm').textContent='Modello le vette…';
@@ -281,7 +287,7 @@ build(ti,FM,fi.width,fi.height);
 }catch(e){$('lm').innerHTML='Non riesco ad aprire la mappa 3D su questo dispositivo. <a href="#" id="to2d">Apri la mappa 2D</a>';$('to2d').onclick=ev=>{ev.preventDefault();to2d()};console.error(e)}
 })();
 
-let MG,renderer,scene,camera,controls,lineMats=[],PL=[],LL=[],labels=[],sel=null,dirty=true,flyA=null,ride=null;
+let FARM=null,TERR=null,CTEX=null,CU=[0,-1],MG,renderer,scene,camera,controls,lineMats=[],PL=[],LL=[],labels=[],sel=null,dirty=true,flyA=null,ride=null;
 const vis={blu:true,rossa:true,nera:true,verde:true};
 function build(texImg,FM,FW,FH){
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -298,7 +304,7 @@ function build(texImg,FM,FW,FH){
   const geo=new THREE.PlaneGeometry(WM,HM,SX,SY);geo.rotateX(-Math.PI/2);
   const pa=geo.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,hAt(pa.getX(i),pa.getZ(i)));geo.computeVertexNormals();
   const tex=new THREE.Texture(texImg);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
-  const terr=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(terr);MG={SX,SY,y:new Float32Array(pa.count)};for(let i=0;i<pa.count;i++)MG.y[i]=pa.getY(i);
+  const terr=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(terr);TERR={m:terr.material,t0:tex,fm:FM,fw:FW,fh:FH};if(CARTA)setCarta(true);MG={SX,SY,y:new Float32Array(pa.count)};for(let i=0;i<pa.count;i++)MG.y[i]=pa.getY(i);
   // gonna esterna (bordo)
   scene.add(new THREE.HemisphereLight(0xf4f8ff,0x50604f,1.05));const sun=new THREE.DirectionalLight(0xfff6e8,1.25);sun.position.set(-4000,6000,4000);scene.add(sun);
   // alberi
@@ -311,9 +317,9 @@ function build(texImg,FM,FW,FH){
     for(const q of [a,b]){const s=new THREE.Mesh(new THREE.BoxGeometry(18,12,18),new THREE.MeshLambertMaterial({color:0x111418}));s.position.set(q.x,q.y-6,q.z);scene.add(s)}LL.push(l)}
   arrows();
   makeLabels();buildUI();
-  controls=new MapControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.screenSpacePanning=false;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=120;controls.maxDistance=19000;controls.zoomToCursor=true;
+  controls=new MapControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.screenSpacePanning=false;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=120;controls.maxDistance=60000;controls.zoomToCursor=true;
   controls.addEventListener('change',()=>{dirty=true;lastMove=performance.now()});controls.addEventListener('start',hideHelp);
-  {const v0=D.views[HV&&D.views[+HV]?+HV:0];goView(v0,0);setCarta(v0.sub==='dalla partenza');CURP=partOf(v0);if(PL.length&&$('body'))renderList()}
+  {const v0=D.views[VI];goView(v0,0);setCarta(v0.sub==='dalla partenza'||v0.c);CURP=partOf(v0);if(PL.length&&$('body'))renderList()}
   const vOff=()=>{const W=innerWidth,Hh=innerHeight,m=matchMedia('(max-width:760px)').matches;const pw=m?0:396,ph=m?($('pan').classList.contains('min')?150:Hh*.44):0;camera.setViewOffset(W,Hh,-pw/2,ph/2,W,Hh);camera.updateProjectionMatrix()};vOff();new ResizeObserver(()=>{vOff();dirty=true}).observe($('pan'));
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;vOff();renderer.setSize(innerWidth,innerHeight);for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);dirty=true});
   for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);
@@ -342,7 +348,15 @@ function buildings(B){if(!B||!B.length)return;const gs=[];for(const b of B){if(b
 // ---------- etichette
 function addLabel(cls,html,pos,pr,obj,minD,maxD){const e=document.createElement('div');e.className='lb '+cls;e.innerHTML=html;$('labels').appendChild(e);const L={e,cls,pos:new THREE.Vector3(...pos),pr,obj,minD:minD||0,maxD:maxD||1e9,w:0,h:0};labels.push(L);return L}
 let MODE='piste';let CARTA=false;
-function setCarta(on){CARTA=!!on;document.body.classList.toggle('carta',CARTA);for(const m of lineMats)if(m.userData&&m.userData.w0)m.linewidth=m.userData.w0*(CARTA?1.7:1);for(const L of labels)L.w=0;dirty=true}
+function cartaTex(){if(CTEX)return CTEX;const st=Math.max(1,Math.ceil(Math.max(NX,NY)/4096)),W=Math.floor(NX/st),Hh=Math.floor(NY/st),cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const cx=cv.getContext('2d'),im=cx.createImageData(W,Hh),d=im.data,dx=WM/NX*st,dz=HM/NY*st,E=1.8;
+  const[ux,uz]=CU;let lx=-(-uz)*.75-ux*.35,lz=-(ux)*.75-uz*.35,ly=.9;const ln=Math.hypot(lx,ly,lz);lx/=ln;ly/=ln;lz/=ln;const FM=TERR.fm,FW=TERR.fw,FH=TERR.fh;
+  const h=(i,j)=>H[Math.min(NY-1,Math.max(0,j*st))*NX+Math.min(NX-1,Math.max(0,i*st))];
+  for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const gx=(h(i+1,j)-h(i-1,j))/(2*dx)*E,gz=(h(i,j+1)-h(i,j-1))/(2*dz)*E,nl=Math.hypot(gx,1,gz),nx=-gx/nl,ny=1/nl,nz=-gz/nl;let sh=nx*lx+ny*ly+nz*lz;sh=Math.max(0,Math.min(1,sh));sh=Math.pow(sh,1.15);
+   const fo=FM[(Math.floor(j/Hh*FH)*FW+Math.floor(i/W*FW))*4]>=150,steep=ny<.72;let r,g,b;
+   const hn=((i*73856093)^(j*19349663))>>>0,nn=(hn%1000)/1000;if(fo&&nn<.5){r=22+50*sh;g=58+62*sh;b=44+40*sh}else if(fo){r=150+100*sh;g=170+85*sh;b=200+55*sh}else if(steep){r=120+120*sh;g=132+112*sh;b=152+96*sh}else{r=96+159*sh;g=128+127*sh;b=178+77*sh}
+   const k=(j*W+i)*4;d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}
+  cx.putImageData(im,0,0);CTEX=new THREE.CanvasTexture(cv);CTEX.colorSpace=THREE.SRGBColorSpace;CTEX.anisotropy=renderer.capabilities.getMaxAnisotropy();return CTEX}
+function setCarta(on){CARTA=!!on;if(TERR&&H){TERR.m.map=CARTA?cartaTex():TERR.t0;TERR.m.needsUpdate=true}if(FARM)FARM.mesh.material=CARTA?FARM.l:FARM.b;document.body.classList.toggle('carta',CARTA);for(const m of lineMats)if(m.userData&&m.userData.w0)m.linewidth=m.userData.w0*(CARTA?1.7:1);for(const L of labels)L.w=0;dirty=true}
 const CAT={piste:null,imp:['lif','flif'],rif:['poi','frif'],park:['park'],tix:['tix'],rent:['rent']};
 const MUL={imp:{lif:2.5,flif:3},rif:{poi:2.5,frif:3},park:{park:3},tix:{tix:4},rent:{rent:4}};
 const CTX=['vil','peak','cmp','lk'];
@@ -418,8 +432,8 @@ function pick(ev){if(ev.button!==0||ride)return;const r=renderer.domElement.getB
 // ---------- UI
 let tab='piste';
 function buildUI(){
-  $('views').innerHTML=D.views.map((v,i)=>`<button class="chip${i===(HV&&D.views[+HV]?+HV:0)?' on':''}" data-v="${i}">${esc(v.n)}${v.sub&&v.sub!=='dalla partenza'?' <small>'+esc(v.sub)+'</small>':''}</button>`).join('');
-  $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('views').children)x.classList.toggle('on',x===b);setV2d(false);setCarta(D.views[+b.dataset.v].sub==='dalla partenza');CURP=partOf(D.views[+b.dataset.v]);if(tab==='piste')renderList();goView(D.views[+b.dataset.v])};
+  $('views').innerHTML=D.views.map((v,i)=>`<button class="chip${i===VI?' on':''}" data-v="${i}">${esc(v.n)}${v.sub&&v.sub!=='dalla partenza'?' <small>'+esc(v.sub)+'</small>':''}</button>`).join('');
+  $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('views').children)x.classList.toggle('on',x===b);setV2d(false);setCarta(D.views[+b.dataset.v].sub==='dalla partenza'||D.views[+b.dataset.v].c);CURP=partOf(D.views[+b.dataset.v]);if(tab==='piste')renderList();goView(D.views[+b.dataset.v])};
   const cnt={blu:0,rossa:0,nera:0,verde:0};for(const p of PL)if(p.named||p.len>=150)cnt[p.d]++;
   $('dfc').innerHTML=Object.keys(cnt).filter(k=>cnt[k]).map(k=>`<button class="chip" aria-pressed="true" data-d="${k}"><i style="background:${DC[k]}"></i>${{blu:'Blu',rossa:'Rosse',nera:'Nere',verde:'Verdi'}[k]} ${cnt[k]}</button>`).join('');
   $('dfc').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;vis[k]=!vis[k];b.setAttribute('aria-pressed',vis[k]);for(const p of PL)if(p.d===k)for(const l of p.lines)l.visible=vis[k];if(arrowMats[k])arrowMats[k].userData.obj.visible=vis[k];renderList();dirty=true};
@@ -495,7 +509,7 @@ async function loadFar(){
     for(let i=0;i<idx.length;i+=3){if(ins(idx[i])&&ins(idx[i+1])&&ins(idx[i+2]))continue;keep.push(idx[i],idx[i+1],idx[i+2])}
     geo.setIndex(keep);geo.computeVertexNormals();
     const tex=new THREE.Texture(tI);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
-    const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));mesh.renderOrder=-1;scene.add(mesh);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));mesh.renderOrder=-1;scene.add(mesh);FARM={mesh,b:mesh.material,l:new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x40536e,emissiveIntensity:.3,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4})};if(CARTA)mesh.material=FARM.l;
     F={d:fj,mg:{x0:g.X0,z0:g.Z0,w,h,SX,SY,y:Y}};
     // piste e impianti degli altri comprensori
     const seg=(arr,off,out)=>{for(let i=2;i<arr.length;i+=2){const ax=arr[i-2],az=arr[i-1],bx=arr[i],bz=arr[i+1];const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/70));let px0=ax,pz0=az,py0=hFar(ax,az)+off;for(let k=1;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,y=hFar(x,z)+off;out.push(px0,py0,pz0,x,y,z);px0=x;pz0=z;py0=y}}};
