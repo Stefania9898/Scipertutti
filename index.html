@@ -2327,7 +2327,7 @@ let vHintT=null;function vHintOff(){$("vhint").classList.add("off")}
 (function vInit(){
   const el=$("mapscroll"), pts=new Map(); let last=null, pinch=null, down=null;
   const rel=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-  el.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=rel(e);vZoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0018)),x,y,false)},{passive:false});
+  el.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const [x,y]=rel(e);vZoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0018)),x,y,false)},{passive:false});
   el.addEventListener("pointerdown",e=>{
     if(e.target.closest(".vctl,.vpop"))return;
     pts.set(e.pointerId,rel(e));
@@ -2921,7 +2921,7 @@ const IT={reg:null,sel:null};
 const SRU="https://www.skiresort.it/comprensorio-sciistico/";
 const RGSLUG={pie:"piemonte",lom:"lombardia",taa:"trentino-alto-adige",ven:"veneto",fvg:"friuli-venezia-giulia",lig:"liguria",emr:"emilia-romagna",tos:"toscana",mar:"marche",laz:"lazio",abr:"abruzzo",mol:"molise",cam:"campania",bas:"basilicata",cal:"calabria",sic:"sicilia",sar:"sardegna",vda:"valle-daosta"};
 function rgName(id){return id==="vda"?"Valle d'Aosta":RG[id].nome}
-function rgCount(id){return id==="vda"?STATIONS.filter(s=>s.reg!=="lom").length:RG[id].list.length}
+function rgCount(id){return id==="vda"?vdaRG().list.length:RG[id].list.length}
 let RGALL=null;
 function rgAll(){return RGALL||(RGALL=Object.entries(RG).flatMap(([r,R])=>R.list.map(e=>Object.assign({r,rn:R.nome},e))))}
 function itFollow(st){if(!st)return;if(st.reg==="lom"){IT.reg="lom";IT.sel=st.place}else{IT.reg="vda";IT.sel=null}}
@@ -3102,7 +3102,7 @@ function cmHiOff(){setTimeout(cmCull,30);if(CM.hlLab){CM.hlLab.remove();CM.hlLab
 function cmDraw(s,mode){
   const Lf=window.L,d=CM.d;CM.mode=mode;if(CM.map){CM.map.remove();CM.map=null}CM.hl=null;CM.hlOff=0;
   const P3=mode==="3d"?PANOf()[s]:null,pt=P3?(q=>[-q[1],q[0]]):(q=>q);
-  const m=Lf.map("cmm",P3?{crs:Lf.CRS.Simple,zoomControl:true,attributionControl:true,preferCanvas:true,zoomSnap:0.25,minZoom:-3,maxZoom:3}:{zoomControl:true,attributionControl:true,preferCanvas:true,zoomSnap:0.25,minZoom:10,maxZoom:19});CM.map=m;
+  const m=Lf.map("cmm",P3?{crs:Lf.CRS.Simple,zoomControl:true,attributionControl:true,preferCanvas:true,zoomSnap:0.25,minZoom:-3,maxZoom:3,scrollWheelZoom:false,inertia:false}:{zoomControl:true,attributionControl:true,preferCanvas:true,zoomSnap:0.25,minZoom:10,maxZoom:19,scrollWheelZoom:false,inertia:false});m.getContainer().addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();e.stopPropagation();const z=m.getZoom()+(e.deltaY<0?0.5:-0.5);m.setZoomAround(m.mouseEventToContainerPoint(e),Math.max(m.getMinZoom(),Math.min(m.getMaxZoom(),z)))},{passive:false});CM.map=m;
   m.attributionControl.setPrefix(false);const TP=!P3&&!BGB[s]&&TOPOf()[s];m.attributionControl.addAttribution(P3&&P3.v>=7?"Immagine: Copernicus Sentinel-2"+(P3.sat&&P3.sat.length?" ("+P3.sat.join(", ")+")":"")+" · rilievo: Terrain Tiles (Mapzen) · piste, impianti, rifugi e paesi: © OpenStreetMap":P3||TP?"Rilievo: Terrain Tiles (Mapzen) · boschi, strade, piste e impianti: © OpenStreetMap":"© OpenStreetMap");
   $("cmm").classList.toggle("is3d",!!P3);$("cmm").classList.toggle("istopo",!!TP);const narrow=$("cmm").clientWidth<600;$("cmm").style.height=P3?Math.round(Math.max(300,Math.min(window.innerHeight*(narrow?.62:.74),narrow?9999:720,$("cmm").clientWidth*P3.h/P3.w)))+"px":"";m.invalidateSize();
   if(P3){const bb=[[-P3.h,0],[0,P3.w]];Lf.imageOverlay((P3.v>=7?"img/pano7/":P3.v>=6?"img/pano6/":P3.v>=5?"img/pano5/":"img/pano/")+s+".webp",bb,{alt:"Vista 3D del comprensorio "+s}).addTo(m);{const cw=$("cmm").clientWidth,ch=$("cmm").clientHeight,zf=Math.log2(Math.min(cw/P3.w,ch/P3.h)),zc=Math.min(Math.log2(Math.max(cw/P3.w,ch/P3.h)),Math.max(zf,0));const pts=(P3.L||[]).flat().filter(q=>q&&q[2]);const cx=pts.length?pts.reduce((a,q)=>a+q[0],0)/pts.length:P3.w/2,cy=pts.length?pts.reduce((a,q)=>a+q[1],0)/pts.length:P3.h/2;if(P3.v>=5){m.options.zoomSnap=0;m.fitBounds(bb);m.setMinZoom(m.getZoom());m.setMaxZoom(Math.max(m.getZoom()+1,Math.min(m.getZoom()+3.5,1)))}else{m.setMinZoom(Math.min(zf,zc)-.25);m.setMaxZoom(Math.max(zc,0)+1);m.setView([-cy,cx],zc)}}m.setMaxBounds(Lf.latLngBounds([[-P3.h*1.1,-P3.w*.1],[P3.h*.1,P3.w*1.1]]));}
@@ -3156,7 +3156,7 @@ const RGZ={};function rgZoom(box,key){const sv=box.querySelector("svg");if(!sv)r
   box.style.position="relative";const zb=document.createElement("div");zb.className="rgzoom";
   zb.innerHTML='<button type="button" data-z="1" aria-label="Ingrandisci la mappa">+</button><button type="button" data-z="-1" aria-label="Riduci la mappa">−</button><button type="button" data-z="0" aria-label="Torna alla mappa intera" hidden>⟲</button>';
   box.appendChild(zb);zb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=sv.getBoundingClientRect(),z=+b.dataset.z;if(z===0){v=B.slice();apply()}else at(z>0?1.6:1/1.6,r.left+r.width/2,r.top+r.height/2)};
-  sv.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey&&B[2]/v[2]<1.01&&e.deltaY>0)return;e.preventDefault();at(e.deltaY<0?1.25:1/1.25,e.clientX,e.clientY)},{passive:false});
+  sv.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();at(e.deltaY<0?1.25:1/1.25,e.clientX,e.clientY)},{passive:false});
   const P=new Map();let last=null,pd=0;
   sv.addEventListener("pointerdown",e=>{P.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
   sv.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
@@ -3489,7 +3489,7 @@ function gInit(){
   $("vtab-ill").onclick=()=>gView(false);$("vtab-g").onclick=()=>gView(true);
   const svg=GM.svg;
   const toW=(cx,cy)=>{const r=svg.getBoundingClientRect(),v=GM.vb;return [v.x+(cx-r.left)/r.width*v.w,v.y+(cy-r.top)/r.height*v.h]};
-  svg.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=toW(e.clientX,e.clientY);gZoom(e.deltaY>0?1.25:0.8,x,y)},{passive:false});
+  svg.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const [x,y]=toW(e.clientX,e.clientY);gZoom(e.deltaY>0?1.25:0.8,x,y)},{passive:false});
   svg.addEventListener("pointerdown",e=>{if(e.target.closest(".gpin"))return;GM.drag={x:e.clientX,y:e.clientY,vb:{...GM.vb},moved:false};svg.setPointerCapture(e.pointerId)});
   svg.addEventListener("pointermove",e=>{const d=GM.drag;if(!d)return;const r=svg.getBoundingClientRect();const dx=(e.clientX-d.x)/r.width*d.vb.w,dy=(e.clientY-d.y)/r.height*d.vb.h;
     if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>3)d.moved=true;GM.vb={...d.vb,x:d.vb.x-dx,y:d.vb.y-dy};gRender()});
