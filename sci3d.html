@@ -44,6 +44,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--park);color:#fff;font:700 14px/1 var(--f-disp);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .vl{font:700 11px/1 var(--f-body);letter-spacing:.6px;text-transform:uppercase;color:#364556;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
 .vl.big{font-size:13px;color:#1b2533}
+/* modalità cartina (viste dalla partenza): solo numeri, nomi delle località in giallo */
+.carta canvas{filter:brightness(1.07) saturate(.82) contrast(.96)}
+.carta .lb:not(.sel) .pq s,.carta .lb:not(.sel) .lq s,.carta .lb:not(.sel) .lq i,.carta .lb:not(.sel) .pi b,.carta .lb:not(.sel) .sq b{display:none!important}
+.carta .lb.pist:has(.pl),.carta .lb.rent,.carta .lb.peak,.carta .lb.cmp,.carta .lb.lk,.carta .lb.flif,.carta .lb.frif{display:none!important}
+.carta .lb.lif:not(:has(b)){display:none!important}
+.carta .lb.lif:not(.sel){opacity:1}
+.carta .vl:not(.loc):not(.part){display:none}
+.carta .vl.loc{display:inline-block;background:#ffe94d;color:#111;font:800 17px/1.1 var(--f-disp);letter-spacing:.6px;padding:4px 10px;border:2px solid #111;border-radius:4px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.carta .pq .pn{transform:scale(1.15)}
+.carta .vl.part{background:#ffe94d;color:#111;border:2px solid #111;font:800 15px/1.15 var(--f-disp);letter-spacing:.5px;text-transform:uppercase}
 .vl.part{display:inline-block;font:700 13px/1.2 var(--f-body);letter-spacing:.3px;text-transform:none;color:#fff;background:#14304f;padding:5px 10px;border-radius:9px;border:2px solid #fff;text-shadow:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pk2{font:700 11.5px/1.15 var(--f-body);color:#2b3440;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
 .pk2::before{content:"";display:block;margin:0 auto 2px;width:0;height:0;border:5px solid transparent;border-bottom:8px solid #2b3440;border-top:0}
@@ -293,14 +303,14 @@ function build(texImg,FM,FW,FH){
   // edifici
   fetch(base+'bld.json').then(r=>r.ok?r.json():{b:[]}).then(b=>buildings(b.b)).catch(()=>{});
   // piste e impianti
-  for(const p of D.pistes){if(!p.n)p.n='Pista senza nome';p.lines=[];for(const s of p.segs){const L=drape(s);const mk=(w,c,o)=>{const lg=new LineGeometry();lg.setPositions(L);const m=new LineMaterial({color:c,linewidth:w,transparent:true,opacity:o,depthTest:true,depthWrite:w<=5,depthFunc:THREE.LessEqualDepth});lineMats.push(m);const l=new Line2(lg,m);l.renderOrder=w>5?2:3;scene.add(l);return l};const o=mk(7,0xffffff,.95),c=mk(4,new THREE.Color(DC[p.d]||'#888'),1);o.userData=c.userData={p};p.lines.push(o,c)}PL.push(p)}
+  for(const p of D.pistes){if(!p.n)p.n='Pista senza nome';p.lines=[];for(const s of p.segs){const L=drape(s);const mk=(w,c,o)=>{const lg=new LineGeometry();lg.setPositions(L);const m=new LineMaterial({color:c,linewidth:w*(CARTA?1.7:1),transparent:true,opacity:o,depthTest:true,depthWrite:w<=5,depthFunc:THREE.LessEqualDepth});m.userData.w0=w;lineMats.push(m);const l=new Line2(lg,m);l.renderOrder=w>5?2:3;scene.add(l);return l};const o=mk(7,0xffffff,.95),c=mk(4,new THREE.Color(DC[p.d]||'#888'),1);o.userData=c.userData={p};p.lines.push(o,c)}PL.push(p)}
   for(const l of D.lifts){const a=new THREE.Vector3(l.a[0],hAt(l.a[0],l.a[1])+10,l.a[1]),b=new THREE.Vector3(l.b[0],hAt(l.b[0],l.b[1])+10,l.b[1]);const lg=new LineGeometry();lg.setPositions([a.x,a.y,a.z,b.x,b.y,b.z]);const m=new LineMaterial({color:0x111418,linewidth:3.2,transparent:true,dashed:l.ty==='Tapis roulant'});lineMats.push(m);const ln=new Line2(lg,m);ln.renderOrder=4;scene.add(ln);l.line=ln;l.A=a;l.B=b;
     for(const q of [a,b]){const s=new THREE.Mesh(new THREE.BoxGeometry(18,12,18),new THREE.MeshLambertMaterial({color:0x111418}));s.position.set(q.x,q.y-6,q.z);scene.add(s)}LL.push(l)}
   arrows();
   makeLabels();buildUI();
   controls=new MapControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.screenSpacePanning=false;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=120;controls.maxDistance=19000;controls.zoomToCursor=true;
   controls.addEventListener('change',()=>{dirty=true;lastMove=performance.now()});controls.addEventListener('start',hideHelp);
-  goView(D.views[HV&&D.views[+HV]?+HV:0],0);
+  {const v0=D.views[HV&&D.views[+HV]?+HV:0];goView(v0,0);setCarta(v0.sub==='dalla partenza')}
   const vOff=()=>{const W=innerWidth,Hh=innerHeight,m=matchMedia('(max-width:760px)').matches;const pw=m?0:396,ph=m?($('pan').classList.contains('min')?150:Hh*.44):0;camera.setViewOffset(W,Hh,-pw/2,ph/2,W,Hh);camera.updateProjectionMatrix()};vOff();new ResizeObserver(()=>{vOff();dirty=true}).observe($('pan'));
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;vOff();renderer.setSize(innerWidth,innerHeight);for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);dirty=true});
   for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);
@@ -328,7 +338,8 @@ function buildings(B){if(!B||!B.length)return;const gs=[];for(const b of B){if(b
   if(!gs.length)return;const mg=mergeGeometries(gs.map(g=>g.index?g.toNonIndexed():g));mg.computeVertexNormals();const mesh=new THREE.Mesh(mg,new THREE.MeshLambertMaterial({vertexColors:true}));scene.add(mesh);dirty=true}
 // ---------- etichette
 function addLabel(cls,html,pos,pr,obj,minD,maxD){const e=document.createElement('div');e.className='lb '+cls;e.innerHTML=html;$('labels').appendChild(e);const L={e,cls,pos:new THREE.Vector3(...pos),pr,obj,minD:minD||0,maxD:maxD||1e9,w:0,h:0};labels.push(L);return L}
-let MODE='piste';
+let MODE='piste';let CARTA=false;
+function setCarta(on){CARTA=!!on;document.body.classList.toggle('carta',CARTA);for(const m of lineMats)if(m.userData&&m.userData.w0)m.linewidth=m.userData.w0*(CARTA?1.7:1);for(const L of labels)L.w=0;dirty=true}
 const CAT={piste:null,imp:['lif','flif'],rif:['poi','frif'],park:['park'],tix:['tix'],rent:['rent']};
 const MUL={imp:{lif:2.5,flif:3},rif:{poi:2.5,frif:3},park:{park:3},tix:{tix:4},rent:{rent:4}};
 const CTX=['vil','peak','cmp','lk'];
@@ -405,7 +416,7 @@ function pick(ev){if(ev.button!==0||ride)return;const r=renderer.domElement.getB
 let tab='piste';
 function buildUI(){
   $('views').innerHTML=D.views.map((v,i)=>`<button class="chip${i===(HV&&D.views[+HV]?+HV:0)?' on':''}" data-v="${i}">${esc(v.n)}${v.sub?' <small>'+esc(v.sub)+'</small>':''}</button>`).join('');
-  $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('views').children)x.classList.toggle('on',x===b);setV2d(false);goView(D.views[+b.dataset.v])};
+  $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('views').children)x.classList.toggle('on',x===b);setV2d(false);setCarta(D.views[+b.dataset.v].sub==='dalla partenza');goView(D.views[+b.dataset.v])};
   const cnt={blu:0,rossa:0,nera:0,verde:0};for(const p of PL)if(p.named||p.len>=150)cnt[p.d]++;
   $('dfc').innerHTML=Object.keys(cnt).filter(k=>cnt[k]).map(k=>`<button class="chip" aria-pressed="true" data-d="${k}"><i style="background:${DC[k]}"></i>${{blu:'Blu',rossa:'Rosse',nera:'Nere',verde:'Verdi'}[k]} ${cnt[k]}</button>`).join('');
   $('dfc').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;vis[k]=!vis[k];b.setAttribute('aria-pressed',vis[k]);for(const p of PL)if(p.d===k)for(const l of p.lines)l.visible=vis[k];if(arrowMats[k])arrowMats[k].userData.obj.visible=vis[k];renderList();dirty=true};
