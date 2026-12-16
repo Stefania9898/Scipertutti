@@ -3866,7 +3866,7 @@ function goView(v){if(location.hash!=="#"+v){try{history.pushState(null,"","#"+v
 let ROUTED=false;
 function route(){
   if(!ROUTED){ROUTED=true;try{history.scrollRestoration="manual"}catch(_){}
-    const k0=location.hash.slice(1);let keep=k0==="backoffice";try{if(sessionStorage.getItem("spt-nav")===k0&&k0){keep=true}sessionStorage.removeItem("spt-nav")}catch(_){}
+    const k0=location.hash.slice(1);let keep=k0==="backoffice"||k0.startsWith("mappa=");try{if(sessionStorage.getItem("spt-nav")===k0&&k0){keep=true}sessionStorage.removeItem("spt-nav")}catch(_){}
     if(!keep){if(k0){try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}}showView("home",false);window.scrollTo(0,0);return}}
   const k=location.hash.slice(1);
   if(VIEWS[k]){showView(k,true);return}
