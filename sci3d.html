@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("emb")</script>
+<script>if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add("emb");["pointerdown","wheel","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{window.__tch=1},{once:true,capture:true}))}</script>
 <style>html.emb #pan,html.emb .wip-banner,html.emb .pcbox,html.emb #back,html.emb #to2d,html.emb #v2d{display:none!important}html.emb #rctl{top:64px!important;bottom:auto!important}#fs{display:none}html.emb #fs{display:inline-flex;align-items:center;gap:6px;pointer-events:auto;background:#13304f;color:#fff;font-weight:800;text-decoration:none;border-color:#13304f;white-space:nowrap;flex:none}html.emb #fs:hover,html.emb #fs:focus-visible{background:#c62828}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -303,7 +303,7 @@ function build(texImg,FM,FW,FH){
   controls=new MapControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.screenSpacePanning=false;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=120;controls.maxDistance=19000;controls.zoomToCursor=true;
   controls.addEventListener('change',()=>{dirty=true;lastMove=performance.now()});controls.addEventListener('start',hideHelp);
   goView(D.views[HV&&D.views[+HV]?+HV:0],0);
-  const vOff=()=>{const W=innerWidth,Hh=innerHeight,m=matchMedia('(max-width:760px)').matches;const pw=m?0:396,ph=m?($('pan').classList.contains('min')?150:Hh*.44):0;camera.setViewOffset(W,Hh,-pw/2,ph/2,W,Hh);camera.updateProjectionMatrix()};vOff();new ResizeObserver(()=>{vOff();dirty=true}).observe($('pan'));
+  const vOff=()=>{const W=innerWidth,Hh=innerHeight,m=matchMedia('(max-width:760px)').matches;const EMB=document.documentElement.classList.contains('emb'),pw=m||EMB?0:396,ph=m&&!EMB?($('pan').classList.contains('min')?150:Hh*.44):0;camera.setViewOffset(W,Hh,-pw/2,ph/2,W,Hh);camera.updateProjectionMatrix()};vOff();new ResizeObserver(()=>{vOff();dirty=true}).observe($('pan'));
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;vOff();renderer.setSize(innerWidth,innerHeight);for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);dirty=true});
   for(const m of lineMats)m.resolution.set(innerWidth,innerHeight);
   let pd=null;renderer.domElement.addEventListener('pointerdown',e=>{pd=[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<6)pick(e);pd=null});
@@ -505,9 +505,10 @@ async function loadFar(){
     BND=[g.X0+3000,g.X1-3000,g.Z0+3000,g.Z1-3000];
     controls.maxDistance=150000;camera.far=420000;scene.fog=new THREE.Fog(0xdde8f3,30000,170000);camera.updateProjectionMatrix();
     const FV=fj.views||[{n:'Tutto il Trentino',cam:[14000,34000,42000],tg:[-9000,1200,-24000]},{n:'Dolomiti',cam:[42000,14000,-30000],tg:[33000,2200,-52000]},{n:'Brenta e Adamello',cam:[-4000,11000,-14000],tg:[-30000,2300,-30000]}];
-    {const O=fj.O;for(const f of FV)D.views.push({n:/^Tutta la zona/.test(f.n)?'Tutta la zona':f.n,sub:'',cam:[f.cam[0]-O[0],f.cam[1],f.cam[2]-O[1]],tg:[f.tg[0]-O[0],f.tg[1],f.tg[2]-O[1]]})}
+    {const O=fj.O;for(const f of FV){const tz=/^Tutta la zona/.test(f.n);if(tz){const LF=D.lifts||[],hy=LF.length?LF.reduce((t,l)=>t+(l.a[2]+l.b[2])/2,0)/LF.length:f.tg[1],dx=f.cam[0]-f.tg[0],dz=f.cam[2]-f.tg[2],k=.55;let cx=0,cz=0;{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ad=q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])};(D.pistes||[]).forEach(p=>(p.segs||[]).forEach(g=>g.forEach(ad)));if(x0>x1)LF.forEach(l=>{ad(l.a);ad(l.b)});if(x0<=x1){cx=(x0+x1)/2;cz=(z0+z1)/2}}D.views.push({n:'Tutta la zona',sub:'',cam:[cx+dx*k,hy+(f.cam[1]-f.tg[1])*k,cz+dz*k],tg:[cx,hy,cz]})}else D.views.push({n:f.n,sub:'',cam:[f.cam[0]-O[0],f.cam[1],f.cam[2]-O[1]],tg:[f.tg[0]-O[0],f.tg[1],f.tg[2]-O[1]]})}}
     const vb=$('views');D.views.slice(-FV.length).forEach((v,j)=>{const b=document.createElement('button');b.className='chip';b.dataset.v=D.views.length-FV.length+j;b.innerHTML=esc(v.n);vb.appendChild(b)});
     $('sub').textContent+=` · intorno ${fj.comp.length} altri comprensori`;
+    if(document.documentElement.classList.contains('emb')&&!window.__tch){const tb=[...vb.children].find(x=>/^Tutta la zona/.test(x.textContent));if(tb)tb.click()}
     setMode(MODE);st.textContent='Montagne intorno caricate'+(fj.title?': '+fj.title:'');setTimeout(()=>st.classList.add('off'),1800);dirty=true;
   }catch(e){console.error(e);st.textContent='Non riesco a caricare le montagne intorno.';setTimeout(()=>st.classList.add('off'),4000)}
 }
