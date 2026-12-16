@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:12px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Sezioni nascoste: Richiedi la tua giornata, Accoglienza, Località, Informazioni, Contatti */
 #giornata,#accoglienza,#localita,#faq,#contatti,#fabcta,.xf-cont,p.cnext,a[href$="#giornata"],a[href$="#accoglienza"],a[href$="#localita"],a[href$="#faq"],a[href$="#contatti"],li:has(>a[href$="#giornata"]),li:has(>a[href$="#accoglienza"]),li:has(>a[href$="#localita"]),li:has(>a[href$="#faq"]),li:has(>a[href$="#contatti"]){display:none!important}
-</style></head><body><div class="wip-banner" role="note" style="background:#fff4d6;color:#4a3500;border-bottom:2px solid #e0b100;padding:10px 16px;text-align:center;font:600 15px/1.4 inherit;position:relative;z-index:9999">Sito in costruzione: per qualsiasi inesattezza scrivi a <a href="mailto:info@fondazionemazzola.it" style="color:#4a3500;text-decoration:underline">info@fondazionemazzola.it</a></div>
+.lbtn.on3,.cm-pois button.on3{outline:3px solid #ffd54a;outline-offset:1px;background:#fff8c4!important}</style></head><body><div class="wip-banner" role="note" style="background:#fff4d6;color:#4a3500;border-bottom:2px solid #e0b100;padding:10px 16px;text-align:center;font:600 15px/1.4 inherit;position:relative;z-index:9999">Sito in costruzione: per qualsiasi inesattezza scrivi a <a href="mailto:info@fondazionemazzola.it" style="color:#4a3500;text-decoration:underline">info@fondazionemazzola.it</a></div>
 <title>Sci per Tutti</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 
@@ -3106,6 +3106,15 @@ function cmHi(o){const L=window.L,m=CM.map;if(!o||!m)return;if(CM.hl)CM.hl.remov
   const lls=[].concat(...segs);CM.hp.eachLayer(x=>{if(x.getLatLngs)lls.push(...x.getLatLngs())});cmFocusTo(lls);setTimeout(cmCull,650);
   if(!CM.hlOff){CM.hlOff=1;m.on("click",()=>{if(CM.hl||CM.hp){cmHiOff();cmInfo("")}})}}
 function cmHiOff(){setTimeout(cmCull,30);if(CM.hlLab){CM.hlLab.remove();CM.hlLab=null}if(CM.hl){CM.hl.remove();CM.hl=null}if(CM.hp){CM.hp.remove();CM.hp=null}(CM.lines||[]).forEach(x=>x&&x.grp.eachLayer(l=>{if(l.setStyle&&l._o0)l.setStyle(l._o0)}));(CM.dim||[]).forEach(l=>{if(l._o0)l.setStyle(l._o0)});CM.dim=[];const c=$("cmm");if(c)c.classList.remove("cm-focus")}
+
+document.addEventListener("click",e=>{const fr=document.querySelector("#cmm .cm-3d iframe");if(!fr||!CM.d)return;const b=e.target.closest("[data-pg],[data-li],[data-pi],[data-part]");if(!b||!b.closest(".cm-side,.cm-info,#cm,.cm-wrap,body"))return;const d=CM.d;let k,pts=[];
+ if(b.dataset.pg!=null){k="piste";b.dataset.pg.split(",").map(Number).forEach(j=>{const t=d.T[j];if(t&&t[2])pts.push(...t[2])})}
+ else if(b.dataset.li!=null){k="lift";const l=d.L[+b.dataset.li];if(l&&l[2])pts=l[2]}
+ else if(b.dataset.pi!=null){k="poi";const p=d.P[+b.dataset.pi];if(p)pts=[[p[2],p[3]]]}
+ else if(b.dataset.part!=null){k="part";const x=(PART[CM.s]||[])[+b.dataset.part];if(x)pts=[x.ll]}
+ if(!pts.length)return;e.stopPropagation();e.preventDefault();fr.contentWindow.postMessage({t:"sp3",k,pts},location.origin);
+ document.querySelectorAll(".lbtn.on3,.cm-pois button.on3").forEach(x=>x.classList.remove("on3"));b.classList.add("on3");
+ const r=$("cmm").getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$("cmm").scrollIntoView({behavior:"smooth",block:"center"})},true);
 window.CM3DTEST=/[?&]prova3d/.test(location.search);function cmEmb3d(s){const c=$("cmm");if(!c||c.querySelector(".cm-3d"))return;let ok=false;try{const cv=document.createElement("canvas");ok=!!(cv.getContext("webgl2")||cv.getContext("webgl"))}catch(e){}if(!ok)return;const w=document.createElement("div");w.className="cm-3d";w.style.cssText="position:absolute;inset:0;z-index:1200;background:#cfe0f0";w.innerHTML=`<iframe src="sci3d.html?embed=1#${s}" title="Mappa 3D del comprensorio" style="width:100%;height:100%;border:0;display:block" allow="fullscreen"></iframe>`;["mousedown","touchstart","wheel","dblclick","click"].forEach(ev=>w.addEventListener(ev,e=>e.stopPropagation()));c.appendChild(w);const v=document.querySelector('[data-v="m3"]');if(v&&v.parentElement)v.parentElement.style.display="none";const f=document.querySelector(".cm-filt");if(f)f.style.display="none"}
 function cmDraw(s,mode){
   const Lf=window.L,d=CM.d;CM.mode=mode;if(CM.map){CM.map.remove();CM.map=null}CM.hl=null;CM.hlOff=0;
