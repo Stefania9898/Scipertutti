@@ -357,7 +357,7 @@ function makeLabels(){
 const tmpV=new THREE.Vector3();
 function occluded(p){const c=camera.position;const n=c.distanceTo(p)>15000?24:14;for(let i=2;i<n;i++){const t=i/n;const x=c.x+(p.x-c.x)*t,y=c.y+(p.y-c.y)*t,z=c.z+(p.z-c.z)*t;if(hAny(x,z)>y+6)return true}return false}
 function placeLabels(){
-  const W=innerWidth,Hh=innerHeight;const taken=[];const panR=isMob?0:($('pan').getBoundingClientRect().right+6);const panT=isMob?$('pan').getBoundingClientRect().top:Hh;
+  const W=innerWidth,Hh=innerHeight;const taken=[];const EMB=document.documentElement.classList.contains('emb');const panR=isMob||EMB?0:($('pan').getBoundingClientRect().right+6);const panT=isMob&&!EMB?$('pan').getBoundingClientRect().top:Hh;
   const camD=camera.position.distanceTo(controls.target);
   const mul=MUL[MODE]||{};
   for(const L of labels){const forced=L.obj&&sel&&L.obj.o===sel.o;const dd=L.far?camera.position.distanceTo(L.pos):camD;let show=forced||(catOn(L.cls)&&dd>=L.minD&&dd<=L.maxD*(mul[L.cls]||1));
