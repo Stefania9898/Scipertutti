@@ -512,6 +512,10 @@ async function loadFar(){
     const mkSeg=(pos,col,lw,key)=>{const lg=new LineSegmentsGeometry();lg.setPositions(pos);const m=new LineMaterial({color:new THREE.Color(col),linewidth:lw,transparent:true});m.resolution.set(innerWidth,innerHeight);lineMats.push(m);farMats[key]=m;const l=new LineSegments2(lg,m);l.renderOrder=1;scene.add(l)};
     for(const k of ['racc','verde','blu','rossa','nera']){const pos=[];for(const a of fj.pist[k])seg(a,9,pos);if(pos.length)mkSeg(pos,COL[k],k==='racc'?1.4:2.4,k)}
     const lp=[];for(const l of fj.lift){lp.push(l[2][0],hFar(l[2][0],l[2][1])+14,l[2][1],l[3][0],hFar(l[3][0],l[3][1])+14,l[3][1])}mkSeg(lp,'#1b2533',1.6,'lift');
+    // confine regionale (OpenStreetMap)
+    for(const cf of (fj.conf||[])){const O=fj.O,a=cf[1],o=[];for(let i=0;i<a.length;i+=2)o.push(a[i]-O[0],a[i+1]-O[1]);const pos=[];for(let i=2;i<o.length;i+=2){const ax=o[i-2],az=o[i-1],bx=o[i],bz=o[i+1],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/60));let x0=ax,z0=az,y0=hAny(ax,az)+30;for(let k=1;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,y=hAny(x,z)+30;pos.push(x0,y0,z0,x,y,z);x0=x;z0=z;y0=y}}
+      if(pos.length){const lg=new LineSegmentsGeometry();lg.setPositions(pos);const mw=new LineMaterial({color:new THREE.Color('#ffffff'),linewidth:7,transparent:true,opacity:.85});mw.resolution.set(innerWidth,innerHeight);lineMats.push(mw);mw.depthWrite=false;const lw=new LineSegments2(lg,mw);lw.renderOrder=2;scene.add(lw);
+        const m=new LineMaterial({color:new THREE.Color('#7b2fbf'),linewidth:3.5,transparent:true,dashed:true,dashSize:420,gapSize:260});m.resolution.set(innerWidth,innerHeight);lineMats.push(m);const l=new LineSegments2(lg,m);l.computeLineDistances();l.renderOrder=3;scene.add(l);try{if(parent!==window)parent.postMessage({t:'conf',n:cf[0]},location.origin)}catch(e){}}}
     // etichette
     const SKI='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M3 20l18-8M14 4l-4 9 5 2"/></svg>';
     const short=n=>{let t=n;for(const sep of ['/',' (',' - ']){if(t.length<=26)break;const i=t.indexOf(sep);if(i>4)t=t.slice(0,i)}return t};
