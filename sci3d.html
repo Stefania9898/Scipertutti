@@ -495,7 +495,7 @@ async function loadFar(){
     const g=fj.geo;const cv=document.createElement('canvas');cv.width=g.NX;cv.height=g.NY;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(dI,0,0);const px=cx.getImageData(0,0,g.NX,g.NY).data;
     const E=new Float32Array(g.NX*g.NY);for(let i=0;i<E.length;i++)E[i]=px[i*4]*256+px[i*4+1]-32768;
     const eAt=(x,z)=>{const gx=(x-g.X0)/(g.X1-g.X0)*(g.NX-1),gy=(z-g.Z0)/(g.Z1-g.Z0)*(g.NY-1);const x0=Math.max(0,Math.min(g.NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(g.NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*g.NX+x0;return(E[i]*(1-fx)+E[i+1]*fx)*(1-fy)+(E[i+g.NX]*(1-fx)+E[i+g.NX+1]*fx)*fy};
-    const w=g.X1-g.X0,h=g.Z1-g.Z0;const SX=Math.min(g.NX-1,isMob?420:1023),SY=Math.min(g.NY-1,Math.round(SX*h/w));
+    const w=g.X1-g.X0,h=g.Z1-g.Z0;const SX=Math.min(g.NX-1,isMob?720:(bigTex()?2047:1279)),SY=Math.min(g.NY-1,Math.round(SX*h/w));
     const geo=new THREE.PlaneGeometry(w,h,SX,SY);geo.rotateX(-Math.PI/2);geo.translate(g.X0+w/2,0,g.Z0+h/2);
     const pa=geo.attributes.position;const Y=new Float32Array(pa.count);const R2=2*6371000;
     for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=eAt(x,z)-(x*x+z*z)/R2;pa.setY(i,y);Y[i]=y}
@@ -506,6 +506,16 @@ async function loadFar(){
     const tex=new THREE.Texture(tI);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
     const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));mesh.renderOrder=-1;scene.add(mesh);
     F={d:fj,mg:{x0:g.X0,z0:g.Z0,w,h,SX,SY,y:Y}};
+    // bordo: oltre la fine dei dati il terreno sfuma nella foschia, così non si vede il taglio
+    {const tc=document.createElement('canvas'),TW2=48,TH2=Math.max(8,Math.round(48*h/w));tc.width=TW2;tc.height=TH2;const tx2=tc.getContext('2d',{willReadFrequently:true});tx2.filter='blur(2px)';tx2.drawImage(tI,0,0,TW2,TH2);const tp=tx2.getImageData(0,0,TW2,TH2).data;
+     const col=(x,z)=>{const i=(Math.max(0,Math.min(TH2-1,Math.round((z-g.Z0)/h*(TH2-1))))*TW2+Math.max(0,Math.min(TW2-1,Math.round((x-g.X0)/w*(TW2-1)))))*4;return[tp[i]/255,tp[i+1]/255,tp[i+2]/255]};
+     const W1=SX+1,per=[],st=4;for(let i=0;i<SX;i+=st)per.push(i);for(let j=0;j<SY;j+=st)per.push(j*W1+SX);for(let i=SX;i>0;i-=st)per.push(SY*W1+i);for(let j=SY;j>0;j-=st)per.push(j*W1);
+     const cx0=g.X0+w/2,cz0=g.Z0+h/2,D2=[0,9000,26000,60000,140000],FC=new THREE.Color(0xdde8f3),pos=[],cl=[],ix=[];
+     for(const v of per){const x=pa.getX(v),z=pa.getZ(v),y=Y[v];let nx=0,nz=0;if(Math.abs(x-g.X0)<1)nx=-1;if(Math.abs(x-g.X1)<1)nx=1;if(Math.abs(z-g.Z0)<1)nz=-1;if(Math.abs(z-g.Z1)<1)nz=1;const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;const c0=col(x,z);
+       D2.forEach((d,k)=>{const t=k/(D2.length-1),X=x+nx*d,Z=z+nz*d,base=900-(X*X+Z*Z)/R2;pos.push(X,k?y+(base-y)*Math.min(1,t*1.15):y,Z);const f=k===0?0:Math.min(1,.35+t*1.4);cl.push(c0[0]+(FC.r-c0[0])*f,c0[1]+(FC.g-c0[1])*f,c0[2]+(FC.b-c0[2])*f)})}
+     const NR=D2.length,NP=per.length;for(let a=0;a<NP;a++){const b2=(a+1)%NP;for(let k=0;k<NR-1;k++){const p0=a*NR+k,p1=b2*NR+k;ix.push(p0,p1,p0+1,p1,p1+1,p0+1)}}
+     const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));sg.setIndex(ix);
+     const sm=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:6}));sm.renderOrder=-2;scene.add(sm)}
     // piste e impianti degli altri comprensori
     const seg=(arr,off,out)=>{for(let i=2;i<arr.length;i+=2){const ax=arr[i-2],az=arr[i-1],bx=arr[i],bz=arr[i+1];const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/70));let px0=ax,pz0=az,py0=hFar(ax,az)+off;for(let k=1;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,y=hFar(x,z)+off;out.push(px0,py0,pz0,x,y,z);px0=x;pz0=z;py0=y}}};
     farMats={};const COL={verde:'#2e9e4f',blu:'#2a7fd0',rossa:'#d7262e',nera:'#111418',racc:'#7d8a97'};
@@ -529,7 +539,7 @@ async function loadFar(){
     for(const r of fj.rif)addLabel('frif','<span class="pi"><i>'+FORK+'</i><b>'+esc(r[0])+'</b></span>',[r[2][0],hFar(r[2][0],r[2][1])+10,r[2][1]],24,null,0,3000).far=true;
     for(const L of labels)if(L.re)L.pos.y=hAny(L.pos.x,L.pos.z)+12;
     labels.sort((a,b)=>b.pr-a.pr);
-    BND=[g.X0+3000,g.X1-3000,g.Z0+3000,g.Z1-3000];
+    BND=[g.X0+14000,g.X1-14000,g.Z0+14000,g.Z1-14000];
     controls.maxDistance=150000;camera.far=420000;scene.fog=new THREE.Fog(0xdde8f3,30000,170000);camera.updateProjectionMatrix();
     const FV=fj.views||[{n:'Tutto il Trentino',cam:[14000,34000,42000],tg:[-9000,1200,-24000]},{n:'Dolomiti',cam:[42000,14000,-30000],tg:[33000,2200,-52000]},{n:'Brenta e Adamello',cam:[-4000,11000,-14000],tg:[-30000,2300,-30000]}];FV.splice(0,FV.length,...FV.filter(f=>/^Tutta la zona/.test(f.n)));
     {const O=fj.O;for(const f of FV){const tz=/^Tutta la zona/.test(f.n);if(tz){const LF=D.lifts||[],hy=LF.length?LF.reduce((t,l)=>t+(l.a[2]+l.b[2])/2,0)/LF.length:f.tg[1],dx=f.cam[0]-f.tg[0],dz=f.cam[2]-f.tg[2],k=.55;let cx=0,cz=0;{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ad=q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])};(D.pistes||[]).forEach(p=>(p.segs||[]).forEach(g=>g.forEach(ad)));if(x0>x1)LF.forEach(l=>{ad(l.a);ad(l.b)});if(x0<=x1){cx=(x0+x1)/2;cz=(z0+z1)/2}}D.views.push({n:'Tutta la zona',sub:'',cam:[cx+dx*k,hy+(f.cam[1]-f.tg[1])*k,cz+dz*k],tg:[cx,hy,cz]})}else D.views.push({n:f.n,sub:'',cam:[f.cam[0]-O[0],f.cam[1],f.cam[2]-O[1]],tg:[f.tg[0]-O[0],f.tg[1],f.tg[2]-O[1]]})}}
