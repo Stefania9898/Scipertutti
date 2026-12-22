@@ -1713,77 +1713,11 @@ details.med p{margin:8px 0 0;font-size:13.5px}
 
 
   <div class="secthead cphead" id="mappatura"><h2>Comprensori</h2><div class="psearch" role="search"><label class="pqbox"><span class="pqic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><input id="pq" type="text" role="combobox" aria-autocomplete="list" aria-controls="pqlist" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Cerca un comprensorio o una stazione (es. Champoluc, Cogne)" aria-label="Scegli o cerca un comprensorio"><button type="button" id="pqclr" aria-label="Cancella ricerca" hidden>×</button><button type="button" id="pqtog" aria-label="Mostra tutti i comprensori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label><ul class="pqlist" id="pqlist" role="listbox" aria-label="Comprensori" hidden></ul><p class="pqmsg" id="pqmsg" hidden></p></div></div>
-  <div class="places" id="places" role="group" aria-label="Comprensori" hidden></div>
+  
   <p class="toValle"><a href="#stazioni">↓ Oppure scegli dalla mappa d'Italia, regione per regione</a></p>
 
-  <div class="cpbar" id="cpbar" hidden><span>Mappa del comprensorio <b id="cpname"></b></span><a id="cp3d" class="cm-3dlink" href="#" hidden>Mappa 3D</a><button type="button" id="cpclose" class="cpclose">Chiudi <span aria-hidden="true">×</span></button></div>
-  <div class="grid" id="cpgrid" hidden>
-    <div style="min-width:0">
-      <div class="layers" id="layers">
-        <label class="layer"><input type="checkbox" id="L-impianti" checked><span><span class="num">Impianti</span><span class="lab">Partenze, tipo di impianto e parcheggio</span></span></label>
-        <label class="layer"><input type="checkbox" id="L-piste" checked><span><span class="num">Piste</span><span class="lab">Difficoltà e lunghezza</span></span></label>
-        <label class="layer"><input type="checkbox" id="L-rifugi" checked><span><span class="num">Rifugi</span><span class="lab">Bagno, scalini e carrozzina</span></span></label>
-        <label class="layer"><input type="checkbox" id="L-monorolly" checked><span><span class="num">Monorolly</span><span class="lab">Impianti dove si sale con il Monorolly</span></span></label>
-        <label class="layer"><input type="checkbox" id="L-servizi" checked><span><span class="num">Servizi</span><span class="lab">Soccorso e zone da evitare</span></span></label>
-      </div>
-
-      <div class="filters" aria-label="Filtri piste">
-        <span class="ftitle">Filtra piste</span>
-        <div class="chips" id="chips"></div>
-        <label for="flen">Lunghezza
-          <select id="flen">
-            <option value="all">tutte</option>
-            <option value="s">fino a 3 km</option>
-            <option value="m">da 3 a 10 km</option>
-            <option value="l">oltre 10 km</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="mapbox">
-        <div class="maptools">
-          <div class="search" role="search">
-            <svg class="lens" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-            <input id="q" type="search" autocomplete="off" placeholder="Cerca località, rifugio, impianto o pista" aria-label="Cerca sulla mappa" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false">
-            <button type="button" class="clr" id="qclr" aria-label="Cancella ricerca" hidden>×</button>
-            <ul class="sugg" id="sugg" role="listbox" hidden></ul>
-          </div>
-          <div class="vtabs" role="tablist" aria-label="Tipo di mappa"><button type="button" role="tab" id="vtab-ill" aria-selected="true">Mappa illustrata</button><button type="button" role="tab" id="vtab-g" aria-selected="false"><span class="gdot"></span>Google Maps</button></div>
-          <div class="zoom" hidden><button type="button" id="zout" aria-label="Riduci mappa">−</button><button type="button" id="zin" aria-label="Ingrandisci mappa">+</button></div>
-        </div>
-        <div class="gwrap" id="gwrap" hidden>
-          <div class="gbanner"><b>Google Maps</b> Hotel, parcheggi, impianti e rifugi con orari e contatti. Indicazioni e Street View si aprono direttamente in Google Maps.</div>
-          <div class="gchips" id="gchips"></div>
-          <div class="gstage">
-            <svg id="gsvg" role="application" aria-label="Mappa simulata con i luoghi Google"></svg>
-            <div class="gctl"><button type="button" id="gzin" aria-label="Ingrandisci">+</button><button type="button" id="gzout" aria-label="Riduci">−</button></div>
-            <div class="gscale" id="gscale"></div><div class="gattr">Dati © Google</div>
-            <div class="gcard" id="gcard" hidden></div>
-          </div>
-        </div>
-        <div class="mapscroll" id="mapscroll" tabindex="0" aria-label="Mappa interattiva: trascina per spostarti, rotellina o due dita per ingrandire, frecce e tasti più e meno da tastiera"><div class="stage" id="stage"><img id="mapimg" alt="" draggable="false"></div>
-          <div class="vctl"><button type="button" id="vin" aria-label="Ingrandisci">+</button><button type="button" id="vout" aria-label="Riduci">−</button><button type="button" id="vfit" aria-label="Mostra tutta la mappa" title="Mostra tutta la mappa">⤢</button></div>
-          <div class="vzoom" id="vzoom">100%</div>
-          <div class="vpop" id="vpop" hidden></div>
-          <div class="vhint" id="vhint">Tocca nomi, simboli e linee per i dettagli · due dita o rotellina per lo zoom</div>
-        </div>
-        <div class="legend" id="legend"></div>
-      </div>
-
-      <div class="list">
-        <h2>Piste</h2>
-        <p class="pcount">Tocca una pista: la mappa ti porta lì e si apre la sua scheda.</p>
-        <div class="tscroll">
-          <table class="ptable">
-            <thead><tr><th>Pista</th><th>Difficoltà</th><th>Lunghezza</th><th>Da → a</th></tr></thead>
-            <tbody id="ptbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <aside class="panel" id="informazioni" aria-live="polite"></aside>
-  </div>
+  
+  
 
   <section class="stsec" id="stazioni" aria-labelledby="stT">
     <div class="secthead"><h2 id="stT">Italia</h2><p id="stsub">scegli una regione: si apre la sua mappa con tutti i comprensori</p></div>
@@ -1921,7 +1855,7 @@ details.med p{margin:8px 0 0;font-size:13.5px}
 <footer><div class="wrap">Sci per Tutti raccoglie e verifica, comprensorio per comprensorio, quello che serve per sciare da seduti: impianti, piste, rifugi e hotel accessibili. Ci vediamo sulla neve!<div class="legal"><span>© 2026 Stefania Ansaldi</span><a href="privacy.html">Privacy</a><a href="cookie.html">Cookie</a></div></div></footer>
 <p class="bgnote">Foto di sfondo generata con intelligenza artificiale</p>
 
-<script>window.__START="montecampione-alpiaz-prato-secondino-plan-di-montecampione";window.__TITLE="Montecampione - Alpiaz/Prato Secondino/Plan di Montecampione (Lombardia) – piste, impianti e scuole di sci | Sci per Tutti";window.__AV="43bfd9a746";</script><script src="assets/app.js?v=43bfd9a746"></script>
+<script>window.__START="montecampione-alpiaz-prato-secondino-plan-di-montecampione";window.__TITLE="Montecampione - Alpiaz/Prato Secondino/Plan di Montecampione (Lombardia) – piste, impianti e scuole di sci | Sci per Tutti";window.__AV="4c64d8adee";</script><script src="assets/app.js?v=4c64d8adee"></script>
 <script type="application/json" id="topod">{"pian-neiretto":{"b":[45.00887,7.190294,45.049573,7.249689],"w":2200,"h":2133,"z":14},"via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro":{"b":[44.864751,6.6675,45.064307,7.023182],"w":2200,"h":1744,"z":13}}</script>
 <script type="application/json" id="panod">{}</script>
 
