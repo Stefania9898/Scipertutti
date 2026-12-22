@@ -43,6 +43,7 @@ for mm in re.finditer(r'<script type="application/json" id="osmd-([a-z]+)">(.*?)
     open(P("assets", "osm", mm.group(1) + ".json"), "w", encoding="utf-8").write(mm.group(2))
 page = re.sub(r'<script type="application/json" id="osmd-[a-z]+">.*?</script>', "", page, flags=re.S)
 
+BGH = json.loads(re.search(r"/\*BGH\*/(\{.*?\})/\*BGH\*/", src, re.S).group(1))
 HEAD = re.search(r'<title>Sci per Tutti</title>\n<meta name="description"[^>]*>\n<link rel="canonical"[^>]*>', page).group(0)
 BANNER_END = page.index("</div>", page.index('class="wip-banner"')) + len("</div>")
 
@@ -65,12 +66,14 @@ for c in LIST:
     url = SITE + fn
     ld = {"@context": "https://schema.org", "@type": "SkiResort", "name": n, "url": url,
           "address": {"@type": "PostalAddress", "addressRegion": reg, "addressCountry": "IT"}}
+    PRE = (f"<link rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"https://stefania9898.github.io/Scipertutti-3d-{BGH[slug]}/bg/{slug}/bg1k.jpg\">\n" if slug in BGH else "")
     head = (f"<title>{esc(title)}</title>\n<meta name=\"description\" content=\"{esc(desc)}\">\n"
             f"<link rel=\"canonical\" href=\"{url}\">\n"
             f"<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Sci per Tutti\">"
             f"<meta property=\"og:title\" content=\"{esc(n)} – Sci per Tutti\"><meta property=\"og:description\" content=\"{esc(desc)}\">"
             f"<meta property=\"og:url\" content=\"{url}\"><meta property=\"og:locale\" content=\"it_IT\">\n"
             f"<link rel=\"stylesheet\" href=\"assets/fonts.css?v={FV}\">\n"
+            f"{PRE}"
             f"<script type=\"application/ld+json\">{json.dumps(ld, ensure_ascii=False)}</script>")
     sc = "".join(f"<li>{esc(x)}</li>" for x in c["sc"])
     nos = (f"<noscript><main style=\"max-width:760px;margin:24px auto;padding:0 16px\"><h1>{esc(n)}</h1>"
