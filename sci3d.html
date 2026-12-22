@@ -48,6 +48,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vl.big{font-size:13px;color:#1b2533}
 .vl.part{display:inline-block;font:700 13px/1.2 var(--f-body);letter-spacing:.3px;text-transform:none;color:#fff;background:#14304f;padding:5px 10px;border-radius:9px;border:2px solid #fff;text-shadow:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pk2{font:700 11.5px/1.15 var(--f-body);color:#2b3440;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.cp small{font:600 11px/1 var(--f-body);color:#4b5a6b;margin-left:2px;letter-spacing:0}
+.pk2.sk{color:#17602b}.pk2.sk::before{border-bottom-color:#1f8f3a}.pk2 em{display:block;font:600 9.5px/1.2 var(--f-body);font-style:normal;color:#1f8f3a}
 .pk2::before{content:"";display:block;margin:0 auto 2px;width:0;height:0;border:5px solid transparent;border-bottom:8px solid #2b3440;border-top:0}
 .dim .lb.pist:not(.sel),.dim .lb.lif:not(.sel){opacity:.35}
 .lq{display:inline-flex;align-items:center;gap:3px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
@@ -494,6 +496,7 @@ async function loadFar(){
     const [fj,dI,tI]=await Promise.all([fetch(fb+'far.json').then(r=>{if(!r.ok)throw new Error('far');return r.json()}),fetch(fb+'dem.png').then(r=>r.blob()).then(loadImg),fetch(fb+(bigTex()&&D.geo.far?'tex.jpg':D.geo.far?'tex4k.jpg':'tex.jpg')).then(r=>r.blob()).then(loadImg)]);
     {const O=D.geo.off||[0,0],me=D.slug,sh=p=>[p[0]-O[0],p[1]-O[1]];const g0=fj.geo;g0.X0-=O[0];g0.X1-=O[0];g0.Z0-=O[1];g0.Z1-=O[1];
      const mi=fj.comp.findIndex(c=>c.s===me);
+     const PTS={};for(const k in fj.pist)for(const a of fj.pist[k]){if(k==='racc')continue;const L=PTS[a[0]]||(PTS[a[0]]=[]);for(let i=1;i<a.length;i+=6)L.push([a[i]-O[0],a[i+1]-O[1]])}fj.comp.forEach((c,i)=>{c._pts=PTS[i]||[]});
      for(const k in fj.pist)fj.pist[k]=fj.pist[k].filter(a=>a[0]!==mi).map(a=>{const o=[];for(let i=1;i<a.length;i+=2)o.push(a[i]-O[0],a[i+1]-O[1]);return o});
      fj.comp=fj.comp.filter(c=>c.s!==me&&c.p).map(c=>Object.assign(c,{p:sh(c.p),bb:[c.bb[0]-O[0],c.bb[1]-O[1],c.bb[2]-O[0],c.bb[3]-O[1]]}));
      fj.lift=fj.lift.filter(l=>l[4]!==me).map(l=>[l[0],l[1],sh(l[2]),sh(l[3]),l[4]]);fj.rif=fj.rif.filter(r=>r[3]!==me).map(r=>[r[0],r[1],sh(r[2]),r[3]]);
@@ -549,9 +552,12 @@ async function loadFar(){
     // etichette
     const SKI='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M3 20l18-8M14 4l-4 9 5 2"/></svg>';
     const short=n=>{let t=n;for(const sep of ['/',' (',' - ']){if(t.length<=26)break;const i=t.indexOf(sep);if(i>4)t=t.slice(0,i)}return t};
-    for(const c of fj.comp){const L=addLabel('cmp','<span class="cp" title="'+esc(c.n)+'"><i>'+SKI+'</i>'+esc(short(c.n))+'</span>',[c.p[0],hFar(c.p[0],c.p[1])+60,c.p[1]],58,{t:'c',o:c},0,1e9);L.far=true;L.e.onclick=()=>openComp(c)}
-    {const L=addLabel('cmp','<span class="cp"><i>'+SKI+'</i>'+esc(short(D.title))+'</span>',[0,hAt(0,0)+450,0],120,null,9000,1e9);L.e.onclick=()=>{const b0=$('views').querySelector('.chip:not(.ov)');if(b0)b0.click()}}
-    for(const k of fj.peaks)addLabel('peak','<span class="pk2">'+esc(k.n)+'<br>'+fmt(k.e)+' m</span>',[k.p[0],hFar(k.p[0],k.p[1])+40,k.p[1]],22,null,0,75000).far=true;
+    const topOf=c=>c.q||0;
+    for(const c of fj.comp){const tq=topOf(c);const L=addLabel('cmp','<span class="cp" title="'+esc(c.n)+'"><i>'+SKI+'</i>'+esc(short(c.n))+(tq?'<small>fino a '+fmt(tq)+' m</small>':'')+'</span>',[c.p[0],hFar(c.p[0],c.p[1])+60,c.p[1]],58,{t:'c',o:c},0,1e9);L.far=true;L.e.onclick=()=>openComp(c)}
+    {const tq0=Math.round(Math.max(0,...(D.lifts||[]).map(l=>Math.max(l.a[2],l.b[2])))/10)*10;const L=addLabel('cmp','<span class="cp"><i>'+SKI+'</i>'+esc(short(D.title))+(tq0?'<small>fino a '+fmt(tq0)+' m</small>':'')+'</span>',[0,hAt(0,0)+450,0],120,null,9000,1e9);L.e.onclick=()=>{const b0=$('views').querySelector('.chip:not(.ov)');if(b0)b0.click()}}
+    const SKP=[];for(const c of fj.comp)for(const q of c._pts||[])SKP.push(q);for(const p of D.pistes||[])for(const sg of p.segs||[])for(let i=0;i<sg.length;i+=4)SKP.push(sg[i]);
+    const inSki=p=>SKP.some(q=>Math.abs(q[0]-p[0])<1200&&Math.abs(q[1]-p[1])<1200&&Math.hypot(q[0]-p[0],q[1]-p[1])<1200);
+    for(const k of fj.peaks){const sk=inSki(k.p);addLabel('peak','<span class="pk2'+(sk?' sk':'')+'">'+esc(k.n)+'<br>'+fmt(k.e)+' m'+(sk?'<em>con piste</em>':'')+'</span>',[k.p[0],hFar(k.p[0],k.p[1])+40,k.p[1]],sk?30:22,null,0,150000).far=true}
     for(const t of fj.towns)addLabel('vil','<span class="vl'+(t[1]>=15000?' big':'')+'">'+esc(t[0])+'</span>',[t[2][0],hFar(t[2][0],t[2][1])+30,t[2][1]],t[1]>=15000?18:8,null,0,t[1]>=15000?110000:t[1]>=6000?40000:18000).far=true;
     for(const k of fj.lakes)addLabel('lk','<span class="lk">'+esc(k[0])+'</span>',[k[1][0],hFar(k[1][0],k[1][1])+20,k[1][1]],14,null,0,90000).far=true;
     const TYI={Seggiovia:'S',Cabinovia:'C',Skilift:'I',Funivia:'F','Tapis roulant':'T',Impianto:'•'};
