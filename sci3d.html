@@ -501,7 +501,7 @@ async function loadFar(){
     const pa=geo.attributes.position;const Y=new Float32Array(pa.count);const R2=2*6371000;
     for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=eAt(x,z)-(x*x+z*z)/R2;pa.setY(i,y);Y[i]=y}
     // strati più dettagliati vicino al comprensorio (riquadri di circa 95 x 65 km)
-    const MDS=[];{const O=fj.O;const L=(fj.mid||[]).map(m=>typeof m==='string'?{u:m,t4:1}:m).filter(m=>!isMob||m.t4).map(m=>{const b=m.bb?[m.bb[0]-O[0],m.bb[1]-O[1],m.bb[2]-O[0],m.bb[3]-O[1]]:null;const d=b?Math.hypot(Math.max(b[0],Math.min(b[2],0))-0,Math.max(b[1],Math.min(b[3],0))-0):0;return Object.assign({},m,{lb:b,d})}).filter(m=>m.d<55000).sort((a,b)=>a.d-b.d).slice(0,isMob?1:4);
+    const MDS=[];const midsP=(async()=>{const O=fj.O;const L=(fj.mid||[]).map(m=>typeof m==='string'?{u:m,t4:1}:m).filter(m=>!isMob||m.t4).map(m=>{const b=m.bb?[m.bb[0]-O[0],m.bb[1]-O[1],m.bb[2]-O[0],m.bb[3]-O[1]]:null;const d=b?Math.hypot(Math.max(b[0],Math.min(b[2],0))-0,Math.max(b[1],Math.min(b[3],0))-0):0;return Object.assign({},m,{lb:b,d})}).filter(m=>m.d<55000).sort((a,b)=>a.d-b.d).slice(0,isMob?1:4);
      const nM=L.length;await Promise.all(L.map(async(m,k)=>{try{const mb=/^https?:/.test(m.u)?m.u:fb+m.u;const big=k===0&&bigTex()&&!isMob;const [mj,mI,mT]=await Promise.all([fetch(mb+'mid.json').then(r=>{if(!r.ok)throw new Error('mid');return r.json()}),fetch(mb+'dem.png').then(r=>r.blob()).then(loadImg),fetch(mb+(big||!m.t4?'tex.jpg':'tex4k.jpg')).then(r=>r.blob()).then(loadImg)]);
       mj.X0-=O[0];mj.X1-=O[0];mj.Z0-=O[1];mj.Z1-=O[1];const c2=document.createElement('canvas');c2.width=mj.NX;c2.height=mj.NY;const x2=c2.getContext('2d',{willReadFrequently:true});x2.drawImage(mI,0,0);const p2=x2.getImageData(0,0,mj.NX,mj.NY).data;const E2=new Float32Array(mj.NX*mj.NY);for(let i=0;i<E2.length;i++)E2[i]=p2[i*4]*256+p2[i*4+1]-32768;
       const mw=mj.X1-mj.X0,mh=mj.Z1-mj.Z0;const e2=(x,z)=>{const gx=(x-mj.X0)/mw*(mj.NX-1),gy=(z-mj.Z0)/mh*(mj.NY-1);const x0=Math.max(0,Math.min(mj.NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(mj.NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*mj.NX+x0;return(E2[i]*(1-fx)+E2[i+1]*fx)*(1-fy)+(E2[i+mj.NX]*(1-fx)+E2[i+mj.NX+1]*fx)*fy};
@@ -510,8 +510,8 @@ async function loadFar(){
       const mi2=mg2.index.array,mk=[];const inn=i=>{const x=pm.getX(i),z=pm.getZ(i);return x>-WM/2+60&&x<WM/2-60&&z>-HM/2+60&&z<HM/2-60};for(let i=0;i<mi2.length;i+=3){if(inn(mi2[i])&&inn(mi2[i+1])&&inn(mi2[i+2]))continue;mk.push(mi2[i],mi2[i+1],mi2[i+2])}mg2.setIndex(mk);mg2.computeVertexNormals();
       let mS=mT;if(!big&&mT.width>4096){const cv=document.createElement('canvas');cv.width=mT.width>>1;cv.height=mT.height>>1;cv.getContext('2d').drawImage(mT,0,0,cv.width,cv.height);mS=cv}const t2=new THREE.Texture(mS);t2.colorSpace=THREE.SRGBColorSpace;t2.anisotropy=renderer.capabilities.getMaxAnisotropy();t2.needsUpdate=true;
       const mm=new THREE.Mesh(mg2,new THREE.MeshBasicMaterial({map:t2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));mm.renderOrder=-1;scene.add(mm);
-      MDS.push({x0:mj.X0,z0:mj.Z0,w:mw,h:mh,SX:MSX,SY:MSY,y:MY,b:[mj.X0+150,mj.X1-150,mj.Z0+150,mj.Z1-150]})}catch(e){console.warn('mid',e)}}))}
-    const MD=MDS.length?MDS:null;
+      MDS.push({x0:mj.X0,z0:mj.Z0,w:mw,h:mh,SX:MSX,SY:MSY,y:MY,b:[mj.X0+150,mj.X1-150,mj.Z0+150,mj.Z1-150]})}catch(e){console.warn('mid',e)}}))})();
+    const MD=null;
     // togli i triangoli coperti dal terreno di dettaglio
     const idx=geo.index.array,keep=[];const ins=i=>{const x=pa.getX(i),z=pa.getZ(i);return x>-WM/2+60&&x<WM/2-60&&z>-HM/2+60&&z<HM/2-60};
     const inM=i=>{if(!MD)return false;const x=pa.getX(i),z=pa.getZ(i);return MD.some(m=>{const B=m.b;return x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]})};for(let i=0;i<idx.length;i+=3){if(ins(idx[i])&&ins(idx[i+1])&&ins(idx[i+2]))continue;if(inM(idx[i])&&inM(idx[i+1])&&inM(idx[i+2]))continue;keep.push(idx[i],idx[i+1],idx[i+2])}
@@ -519,6 +519,8 @@ async function loadFar(){
     const tex=new THREE.Texture(tI);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
     const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));mesh.renderOrder=-1;scene.add(mesh);
     F={d:fj,mg:{x0:g.X0,z0:g.Z0,w,h,SX,SY,y:Y},md:MD};
+    // i riquadri dettagliati arrivano dopo: intanto si vedono già le montagne intorno
+    midsP.then(()=>{if(!MDS.length)return;const a=geo.index.array,k2=[];const inM2=i=>{const x=pa.getX(i),z=pa.getZ(i);return MDS.some(m=>{const B=m.b;return x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]})};for(let i=0;i<a.length;i+=3){if(inM2(a[i])&&inM2(a[i+1])&&inM2(a[i+2]))continue;k2.push(a[i],a[i+1],a[i+2])}geo.setIndex(k2);F.md=MDS;dirty=true}).catch(()=>{});
     // bordo: oltre la fine dei dati il terreno sfuma nella foschia, così non si vede il taglio
     {const tc=document.createElement('canvas'),TW2=48,TH2=Math.max(8,Math.round(48*h/w));tc.width=TW2;tc.height=TH2;const tx2=tc.getContext('2d',{willReadFrequently:true});tx2.filter='blur(2px)';tx2.drawImage(tI,0,0,TW2,TH2);const tp=tx2.getImageData(0,0,TW2,TH2).data;
      const col=(x,z)=>{const i=(Math.max(0,Math.min(TH2-1,Math.round((z-g.Z0)/h*(TH2-1))))*TW2+Math.max(0,Math.min(TW2-1,Math.round((x-g.X0)/w*(TW2-1)))))*4;return[tp[i]/255,tp[i+1]/255,tp[i+2]/255]};
