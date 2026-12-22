@@ -2805,7 +2805,7 @@ function renderPanel(){
     head=`<div class="eyebrow">${isImp?"Partenza impianti":"Impianto con Monorolly"} · ${esc(P.nome)}</div><h2>${esc(p.nome)}</h2><p>${p.quota?p.quota+" m · ":""}${esc(p.tipo)}</p>`;
     body=photo(p)+q(0,"Monorolly",mono?`<p><b>Si sale con il Monorolly:</b> <span class="yes">sì</span></p>${R("Monorolly disponibile qui",triV(p.monoDisp))}<p class="src">Sugli impianti con il Monorolly non serve la carrozzina: si resta seduti sul monosci.</p>`:`<p><span class="yes">Non serve</span> È una seggiovia: si prende con il monosci, di solito con l'aiuto del personale.</p>`)
       +(isImp&&(p.parcheggio||p.percorso)?q(0,"Parcheggio",`${p.parcheggio?`<p>${esc(p.parcheggio)}</p>`:""}${R("Percorso in carrozzina dal parcheggio alla partenza",triV(p.percorso))}`):"")
-      +(X.imp?q(0,"Impianti da qui",`<ul class="ul">${X.imp.map(i=>`<li>${esc(i)}</li>`).join("")}</ul><p class="src">Dati impianti: ${lk("skilife.ski","https://www.skilife.ski/")}. Cabinovie e funivie con il Monorolly, seggiovie con il monosci.</p>`):"")+q(0,"Orari e contatti",`${R("Orari",X.orari&&esc(X.orari))}${R("Società impianti",X.soc&&esc(X.soc))}${R("Telefono",X.tel&&`<span class="seltxt">${esc(X.tel)}</span>`)}${siteLink(p)}${(X0.orari||X0.tel)&&!p.orari&&!p.tel?'<p class="src">Orari e telefono da Google: verifica prima di partire.</p>':""}${gmLink(p,P)}`)
+      +(X.imp?q(0,"Impianti da qui",`<ul class="ul">${X.imp.map(i=>`<li>${esc(i)}</li>`).join("")}</ul><p class="src">Dati impianti: ${lk("skilife.ski","https://www.skilife.ski/")}. Cabinovie e funivie con il Monorolly, seggiovie con il monosci.</p>`):"")+q(0,"Orari e contatti",`${R("Orari",X.orari&&esc(X.orari))}${R("Telefono",X.tel&&`<span class="seltxt">${esc(X.tel)}</span>`)}${siteLink(p)}${(X0.orari||X0.tel)&&!p.orari&&!p.tel?'<p class="src">Orari e telefono da Google: verifica prima di partire.</p>':""}${gmLink(p,P)}`)
       +q(0,"Nei dintorni",`${rif.length?`<p><b>Ristori accessibili vicini:</b> ${rif.map(x=>`<a href="#" class="jump" data-n="${esc(x.nome)}">${esc(x.nome)}</a>`).join(", ")}</p>`:""}${pis.length?`<p><b>Piste vicine:</b> ${pis.map(x=>`<a href="#" class="jump" data-n="${esc(x.nome)}">${esc(x.nome)}</a>`).join(", ")}</p>`:""}`)
       +srcs([MAPSRC,p.fonte&&lk(p.fonte,p.fonteUrl)]);
   }else{
@@ -2998,7 +2998,7 @@ async function cmapOpen(s,nome,reg,km,r){
    <aside class="cm-side">
      <div class="rgstats"><div><b>${e&&e.km?kmf(e.km):"–"}</b><span>km di piste</span></div><div><b>${d.L.length}</b><span>impianti sulla mappa</span></div><div><b>${(()=>{const n=d.P.length-cmDup(d.P).size;return n>=80?"80+":n})()}</b><span>rifugi e ristoranti</span></div></div>
      
-     ${cmImp(s)}
+     ${""/*Società impianti: dato interno, non mostrato*/}
      ${cmScuole(s)}
      ${cmPart(s)}
      ${d.T.length?"":`<p class="cm-note"><b>Le piste di questo comprensorio non sono disegnate su OpenStreetMap:</b> sulla mappa vedi impianti, rifugi e paesi.</p>`}<details class="cm-sec"><summary>Impianti per tipo</summary>${d.L.length>8?cmFind("un impianto"):""}<p class="cm-note">Tocca un impianto per vederlo sulla mappa. Per chi scia seduto: chiedi sempre alla stazione quali impianti si prendono con il monosci e se c'è il Monorolly.${d.L.length>25?" Nei grandi caroselli la mappa mostra tutti gli impianti collegati nella zona, anche quelli dei comprensori vicini.":""}</p>
