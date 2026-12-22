@@ -1,8 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:12px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="it"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:12px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Sezioni nascoste: Richiedi la tua giornata, Accoglienza, Località, Informazioni, Contatti */
 #giornata,#accoglienza,#localita,#faq,#contatti,#fabcta,.xf-cont,p.cnext,a[href$="#giornata"],a[href$="#accoglienza"],a[href$="#localita"],a[href$="#faq"],a[href$="#contatti"],li:has(>a[href$="#giornata"]),li:has(>a[href$="#accoglienza"]),li:has(>a[href$="#localita"]),li:has(>a[href$="#faq"]),li:has(>a[href$="#contatti"]){display:none!important}
-.lbtn.on3,.cm-pois button.on3{outline:3px solid #ffd54a;outline-offset:1px;background:#fff8c4!important}</style></head><body><div class="wip-banner" role="note" style="background:#fff4d6;color:#4a3500;border-bottom:2px solid #e0b100;padding:10px 16px;text-align:center;font:600 15px/1.4 inherit;position:relative;z-index:9999">Sito in costruzione: per qualsiasi inesattezza scrivi a <a href="mailto:info@fondazionemazzola.it" style="color:#4a3500;text-decoration:underline">info@fondazionemazzola.it</a></div>
-<title>Sci per Tutti</title>
+.lbtn.on3,.cm-pois button.on3{outline:3px solid #ffd54a;outline-offset:1px;background:#fff8c4!important}</style><title>Sci per Tutti</title>
+<meta name="description" content="Sci per Tutti: portale per sciare con disabilità in Italia. Comprensori con mappe interattive di piste e impianti, scuole di sci con maestri o ausili, partenze e rifugi.">
+<link rel="canonical" href="https://www.scipertutti.it/"></head><body><div class="wip-banner" role="note" style="background:#fff4d6;color:#4a3500;border-bottom:2px solid #e0b100;padding:10px 16px;text-align:center;font:600 15px/1.4 inherit;position:relative;z-index:9999">Sito in costruzione: per qualsiasi inesattezza scrivi a <a href="mailto:info@fondazionemazzola.it" style="color:#4a3500;text-decoration:underline">info@fondazionemazzola.it</a></div>
 <meta name="claude:viewport-fit-sides" content="cover">
 
 <style>
@@ -2979,10 +2980,11 @@ const PIST={novice:["Pista verde","#1f9a3e"],easy:["Pista blu","#2f74c4"],interm
 const WCT={yes:["Accessibile in carrozzina","ok"],limited:["Parzialmente accessibile","part"],no:["Non accessibile in carrozzina","no"]};
 function needLeaflet(){if(window.L&&window.L.map)return Promise.resolve();if(document.readyState!=="complete")return new Promise(ok=>window.addEventListener("load",ok,{once:true})).then(needLeaflet);return new Promise((ok,ko)=>{const s=document.createElement("script");s.src="vendor/leaflet/leaflet.js";s.onload=ok;s.onerror=()=>ko(new Error("leaflet"));document.head.appendChild(s)})}
 let P7=null;function pano7(){return P7||(P7=fetch("img/pano7/pano7.json").then(r=>r.ok?r.json():{}).then(j=>{const P=PANOf();for(const k in j)P[k]=j[k];return j}).catch(()=>({})))}
-async function osmData(s){const r=OSMI[s];if(!r)return null;if(!OSM[r]){const el=document.getElementById("osmd-"+r);OSM[r]=Promise.resolve(el?JSON.parse(el.textContent):{})}const d=await OSM[r];if(!window.OFX)window.OFX=fetch("loc/osmfix.json").then(r=>r.ok?r.json():{}).catch(()=>({}));const F=await window.OFX;if(F[s]&&!d["_f"+s]){d[s]=F[s];d["_f"+s]=1}const x=d[s]||null;if(x&&!x._mx){x._mx=1;try{if(!window.MAPX)window.MAPX=fetch("loc/mapadd.json").then(r=>r.json());const A=await window.MAPX;(A[s]||[]).forEach(p=>x.P.push(p))}catch(e){}}return x}
-function cmapClose(){const b=$("cmap");if(!b)return;CM.s=null;if(CM.map){CM.map.remove();CM.map=null}b.hidden=true;b.innerHTML=""}
+async function osmData(s){const r=OSMI[s];if(!r)return null;if(!OSM[r]){const el=document.getElementById("osmd-"+r);OSM[r]=el?Promise.resolve(JSON.parse(el.textContent)):fetch("assets/osm/"+r+".json?v="+(window.__AV||"")).then(x=>x.ok?x.json():{}).catch(()=>({}))}const d=await OSM[r];if(!window.OFX)window.OFX=fetch("loc/osmfix.json").then(r=>r.ok?r.json():{}).catch(()=>({}));const F=await window.OFX;if(F[s]&&!d["_f"+s]){d[s]=F[s];d["_f"+s]=1}const x=d[s]||null;if(x&&!x._mx){x._mx=1;try{if(!window.MAPX)window.MAPX=fetch("loc/mapadd.json").then(r=>r.json());const A=await window.MAPX;(A[s]||[]).forEach(p=>x.P.push(p))}catch(e){}}return x}
+/* indirizzo della pagina del comprensorio (es. /pila) */function pgSet(s,nome,reg){try{if(!/(^|\.)scipertutti\.it$/.test(location.hostname))return;const PGN={gsj:"gressoney-saint-jean",lathuile:"la-thuile"};const p=s?"/"+(PGN[s]||s):"/";if(location.pathname!==p)history.replaceState(null,"",p+location.search);window.__START=s||null;window.__TITLE=s?nome+" ("+reg+") – piste, impianti e scuole di sci | Sci per Tutti":null;document.title=window.__TITLE||"Sci per Tutti"}catch(_){}}
+function cmapClose(){const b=$("cmap");if(!b)return;pgSet(null);CM.s=null;if(CM.map){CM.map.remove();CM.map=null}b.hidden=true;b.innerHTML=""}
 async function cmapOpen(s,nome,reg,km,r){
-  const box=$("cmap");box.hidden=false;CM.s=s;CM.f=null;const e={km};
+  const box=$("cmap");box.hidden=false;CM.s=s;pgSet(s,nome,reg);CM.f=null;const e={km};
   box.innerHTML=`<div class="cm-head"><div><p class="eyebrow">Mappa interattiva · ${esc(reg)}</p><h2 id="cmapT">${esc(nome)}</h2></div><button type="button" class="cm-x" id="cmx" aria-label="Chiudi la mappa">✕</button></div><div class="cm-load">Carico la mappa…</div>`;
   $("cmx").onclick=cmapClose;
   box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -3851,7 +3853,7 @@ function loadFont(f){/* solo caratteri ospitati sul sito o di sistema: nessun co
 const fstack=f=>`"${f}",system-ui,-apple-system,"Segoe UI",Arial,sans-serif`;
 function applyTextStyles(){const S2=BO.styles||{};textEls().forEach(([k,el])=>{const st=S2[k]||{};const px=Number(st.px),mb=Number(st.mb);el.style.fontSize=isFinite(px)&&px>=8&&px<=120?px+"px":"";el.style.marginBottom=isFinite(mb)&&mb>=0&&mb<=200?mb+"px":"";el.style.textAlign=["left","center","right"].includes(st.al)?st.al:"";const w=Number(st.w);el.style.maxWidth=st.w==="full"?"none":isFinite(w)&&w>=20&&w<=200?w+"ch":"";
   const ok=FONTS.some(x=>x[0]&&x[0]===st.ff);if(ok)loadFont(st.ff);el.style.fontFamily=ok?fstack(st.ff):"";el.style.fontWeight=st.b===true?"700":st.b===false?"400":"";el.style.fontStyle=st.i?"italic":"";el.style.color=/^#[0-9a-f]{6}$/i.test(st.c||"")?st.c:"";el.style.textTransform=st.up===false?"none":st.up===true?"uppercase":""})}
-function applyTexts(){textEls().forEach(([k,el])=>{if(!el.dataset.orig)el.dataset.orig=el.innerHTML;if(BO.texts[k]!=null&&BO.texts[k]!=="")el.textContent=BO.texts[k];else if(el.dataset.orig&&!BO.editText)el.innerHTML=el.dataset.orig});document.title=BO.texts.brand||"Sci per Tutti"}
+function applyTexts(){textEls().forEach(([k,el])=>{if(!el.dataset.orig)el.dataset.orig=el.innerHTML;if(BO.texts[k]!=null&&BO.texts[k]!=="")el.textContent=BO.texts[k];else if(el.dataset.orig&&!BO.editText)el.innerHTML=el.dataset.orig});document.title=window.__TITLE||BO.texts.brand||"Sci per Tutti"}
 /* pagine separate: Comprensori, Giornata, Accoglienza, Località. In fondo a ogni pagina: Informazioni, Video, Contatti */
 const VIEWS={giornata:1,accoglienza:1,localita:1,faq:1,contatti:1};let VIEW="home";
 function showView(v,top){VIEW=VIEWS[v]?v:"home";
@@ -3866,9 +3868,9 @@ function goView(v){if(location.hash!=="#"+v){try{history.pushState(null,"","#"+v
 let ROUTED=false;
 function route(){
   if(!ROUTED){ROUTED=true;try{history.scrollRestoration="manual"}catch(_){}
-    const k0=location.hash.slice(1);let keep=k0==="backoffice"||k0.startsWith("mappa=");try{if(sessionStorage.getItem("spt-nav")===k0&&k0){keep=true}sessionStorage.removeItem("spt-nav")}catch(_){}
+    const k0=location.hash.slice(1)||(window.__START?"mappa="+window.__START:"");let keep=k0==="backoffice"||k0.startsWith("mappa=");try{if(sessionStorage.getItem("spt-nav")===k0&&k0){keep=true}sessionStorage.removeItem("spt-nav")}catch(_){}
     if(!keep){if(k0){try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}}showView("home",false);window.scrollTo(0,0);return}}
-  const k=location.hash.slice(1);
+  const k=location.hash.slice(1)||(window.__START?"mappa="+window.__START:"");
   if(VIEWS[k]){showView(k,true);return}
   if(k==="informazioni"){goView("faq");return}
   if(k.startsWith("mappa=")){showView("home",false);openMapFor(decodeURIComponent(k.slice(6)));return}
