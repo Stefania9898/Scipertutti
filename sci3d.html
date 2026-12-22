@@ -252,8 +252,8 @@ const isMob=matchMedia('(max-width:760px)').matches;
 const prog={};const setP=(k,v,msg)=>{prog[k]=v;const t=Object.values(prog);$('bar').firstChild.style.width=(t.reduce((a,b)=>a+b,0)/4*100)+'%';if(msg)$('lm').textContent=msg};
 async function getBytes(u,k){let r;for(let i=0;;i++){try{r=await fetch(i?u+(u.includes('?')?'&':'?')+'r='+i:u);if(r.ok||i>=2)break}catch(e){if(i>=2)throw e}await new Promise(z=>setTimeout(z,800*(i+1)))}if(!r.ok)throw new Error(u);const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();const ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;setP(k,len?got/len:Math.min(.9,got/2e6))}setP(k,1);return new Blob(ch)}
 const loadImg=b=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b)});
-let D,H,NX,NY,WM,HM,EX=1.0;
-function hAt(x,z){const gx=(x+WM/2)/WM*NX-.5,gy=(z+HM/2)/HM*NY-.5;const x0=Math.max(0,Math.min(NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*NX+x0;return ((H[i]*(1-fx)+H[i+1]*fx)*(1-fy)+(H[i+NX]*(1-fx)+H[i+NX+1]*fx)*fy)*EX}
+let D,H,NX,NY,WM,HM,EX=1.0,HX=0,HY=0,TEX=null;
+function hAt(x,z){if(HX){/* griglia alla risoluzione della mesh (demm): valori esatti sui vertici */const gx=(x+WM/2)/WM*(HX-1),gy=(z+HM/2)/HM*(HY-1);const x0=Math.max(0,Math.min(HX-2,Math.floor(gx))),y0=Math.max(0,Math.min(HY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*HX+x0;return ((H[i]*(1-fx)+H[i+1]*fx)*(1-fy)+(H[i+HX]*(1-fx)+H[i+HX+1]*fx)*fy)*EX}const gx=(x+WM/2)/WM*NX-.5,gy=(z+HM/2)/HM*NY-.5;const x0=Math.max(0,Math.min(NX-2,Math.floor(gx))),y0=Math.max(0,Math.min(NY-2,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const i=y0*NX+x0;return ((H[i]*(1-fx)+H[i+1]*fx)*(1-fy)+(H[i+NX]*(1-fx)+H[i+NX+1]*fx)*fy)*EX}
 let F=null,BND=null;
 function inNear(x,z){return x>-WM/2&&x<WM/2&&z>-HM/2&&z<HM/2}
 function hG(g,x,z){const gx=(x-g.x0)/g.w*g.SX,gy=(z-g.z0)/g.h*g.SY;const x0=Math.max(0,Math.min(g.SX-1,Math.floor(gx))),y0=Math.max(0,Math.min(g.SY-1,Math.floor(gy)));const fx=Math.min(1,Math.max(0,gx-x0)),fy=Math.min(1,Math.max(0,gy-y0));const W1=g.SX+1,i=y0*W1+x0,Y=g.y;return fx+fy<=1?Y[i]+(Y[i+1]-Y[i])*fx+(Y[i+W1]-Y[i])*fy:Y[i+W1+1]+(Y[i+W1]-Y[i+W1+1])*(1-fx)+(Y[i+1]-Y[i+W1+1])*(1-fy)}
@@ -264,21 +264,29 @@ const to2d=()=>{try{sessionStorage.setItem('spt-2d',slug);sessionStorage.setItem
 (async()=>{
 try{
 setP('d',0,'Carico il terreno…');
-const [dj,demB,texB,forB]=await Promise.all([fetch(base+'data.json').then(r=>r.json()).then(j=>{setP('j',1);return j}),getBytes(base+'dem.png','d'),getBytes(base+(bigTex()?'tex.jpg':'tex4k.jpg'),'t'),getBytes(base+'forest.png','f')]);
+/* prima i file leggeri (terreno alla risoluzione della mesh e anteprima della foto aerea), poi la foto piena */
+const fullTex=base+(bigTex()?'tex.jpg':'tex4k.jpg');let HMM=true;
+const demP=getBytes(base+'demm.webp','d').catch(()=>{HMM=false;return getBytes(base+'dem.png','d')});
+const texP=getBytes(base+'texs.jpg','t').catch(()=>getBytes(fullTex,'t'));
+const forP=getBytes(base+'forest.png','f').catch(()=>null);
+const [dj,demB,texB]=await Promise.all([fetch(base+'data.json').then(r=>r.json()).then(j=>{setP('j',1);return j}),demP,texP]);setP('f',1);
 D=dj;{const F=(window.PFIX||{})[slug]||{},nz=x=>String(x||'').toLowerCase().replace(/^▲\s*/,'').trim(),drop=new Set(F.drop||[]);if((D.parts||[]).length&&(D.parts||[]).every(p=>drop.has(p.n)))drop.clear();D.parts=(D.parts||[]).filter(p=>!drop.has(p.n));D.views=D.views.filter(v=>!(v.sub==='dalla partenza'&&drop.has(v.n.replace(/^▲\s*/,''))));const ren=F.ren||{},val=F.valley||{};D.views.forEach(v=>{if(v.sub!=='dalla partenza')return;const o=v.n.replace(/^▲\s*/,'');if(val[o])v.subL=val[o]+' dal fondovalle';if(ren[o])v.n='▲ '+ren[o]});D.parts.forEach(p=>{if(ren[p.n])p.n=ren[p.n]});const PN=D.parts.map(p=>nz(p.n)),vd=new Set(F.vdrop||[]);D.views=D.views.filter(v=>v.sub==='dalla partenza'||/^Panoramica$/.test(v.n)||(!vd.has(v.n)&&v.sub!=='dal parcheggio'&&!PN.some(n=>n&&(n===nz(v.n)||n.includes(nz(v.n))||nz(v.n).includes(n)))))}
 $('ttl').textContent=D.title;$('lt').innerHTML=esc(D.title.split(' - ').pop())+' <em>3D</em>';document.title='Mappa 3D · '+D.title;
 const g=D.geo;NX=g.NX;NY=g.NY;WM=g.WM;HM=g.HM;
 $('lm').textContent='Modello le vette…';
-const di=await loadImg(demB);const cv=document.createElement('canvas');cv.width=NX;cv.height=NY;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(di,0,0);const px=cx.getImageData(0,0,NX,NY).data;H=new Float32Array(NX*NY);for(let i=0;i<NX*NY;i++)H[i]=px[i*4]*256+px[i*4+1]+px[i*4+2]/256-32768;
-const fi=await loadImg(forB);const fc=document.createElement('canvas');fc.width=fi.width;fc.height=fi.height;const fx=fc.getContext('2d',{willReadFrequently:true});fx.drawImage(fi,0,0);const FM=fx.getImageData(0,0,fi.width,fi.height).data;
+const di=await loadImg(demB);const IW=di.naturalWidth,IH=di.naturalHeight;const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const cx=cv.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});cx.drawImage(di,0,0);const px=cx.getImageData(0,0,IW,IH).data;H=new Float32Array(IW*IH);for(let i=0;i<IW*IH;i++)H[i]=px[i*4]*256+px[i*4+1]+px[i*4+2]/256-32768;if(HMM&&IW!==NX){HX=IW;HY=IH}
 const ti=await loadImg(texB);
-build(ti,FM,fi.width,fi.height);
+build(ti);
+/* alberi appena arriva la mappa dei boschi */
+forP.then(async fb=>{if(!fb)return;const fi=await loadImg(fb);const fc=document.createElement('canvas');fc.width=fi.width;fc.height=fi.height;const fx=fc.getContext('2d',{willReadFrequently:true});fx.drawImage(fi,0,0);trees(fx.getImageData(0,0,fi.width,fi.height).data,fi.width,fi.height);dirty=true}).catch(()=>{});
+/* foto aerea a piena risoluzione: sostituisce l'anteprima appena scaricata */
+if(TEX&&ti.naturalWidth<3000)fetch(fullTex).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(loadImg).then(im=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{TEX.image=im;TEX.needsUpdate=true;dirty=true})}).catch(()=>{});
 }catch(e){$('lm').innerHTML='Non riesco ad aprire la mappa 3D su questo dispositivo. <a href="#" id="to2d">Apri la mappa 2D</a>';$('to2d').onclick=ev=>{ev.preventDefault();to2d()};console.error(e)}
 })();
 
 let MG,renderer,scene,camera,controls,lineMats=[],PL=[],LL=[],labels=[],sel=null,dirty=true,flyA=null,ride=null;
 const vis={blu:true,rossa:true,nera:true,verde:true};
-function build(texImg,FM,FW,FH){
+function build(texImg){
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,isMob?1.75:2));renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -292,12 +300,11 @@ function build(texImg,FM,FW,FH){
   const SX=Math.min(NX-1,isMob?511:1023),SY=Math.min(NY-1,Math.round(SX*NY/NX));
   const geo=new THREE.PlaneGeometry(WM,HM,SX,SY);geo.rotateX(-Math.PI/2);
   const pa=geo.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,hAt(pa.getX(i),pa.getZ(i)));geo.computeVertexNormals();
-  const tex=new THREE.Texture(texImg);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
+  const tex=TEX=new THREE.Texture(texImg);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
   const terr=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(terr);MG={SX,SY,y:new Float32Array(pa.count)};for(let i=0;i<pa.count;i++)MG.y[i]=pa.getY(i);
   // gonna esterna (bordo)
   scene.add(new THREE.HemisphereLight(0xf4f8ff,0x50604f,1.05));const sun=new THREE.DirectionalLight(0xfff6e8,1.25);sun.position.set(-4000,6000,4000);scene.add(sun);
   // alberi
-  trees(FM,FW,FH);
   // edifici
   fetch(base+'bld.json').then(r=>r.ok?r.json():{b:[]}).then(b=>buildings(b.b)).catch(()=>{});
   // piste e impianti
