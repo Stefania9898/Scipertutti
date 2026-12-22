@@ -102,6 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pan{position:fixed;left:12px;top:64px;bottom:12px;width:372px;background:var(--panel);border-radius:18px;box-shadow:0 4px 22px rgba(0,0,0,.18);display:flex;flex-direction:column;z-index:6;overflow:hidden}
 #ph{padding:14px 16px 8px;border-bottom:1px solid var(--line)}
 #ph h1{margin:0;font:700 25px/1.05 var(--f-disp);text-wrap:balance}
+#tt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#ovb{display:flex;gap:6px;margin-left:auto}#ovb:empty{display:none}#ovb .chip{height:30px;font-size:13px;padding:0 11px;box-shadow:none}#ovb .chip.on{background:var(--ink,#13233f);color:#fff;border-color:transparent}
 #ph p{margin:4px 0 0;color:var(--muted);font-size:13px}
 #srch{margin-top:10px;width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:16px var(--f-body);background:var(--soft);color:var(--ink)}
 #dfc{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -144,7 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <aside id="pan" aria-label="Piste e impianti">
   <div id="ph">
-    <h1 id="ttl">Mappa 3D</h1>
+    <div id="tt"><h1 id="ttl">Mappa 3D</h1><div id="ovb" aria-label="Viste d’insieme"></div></div>
     <p id="sub">Carico il comprensorio…</p>
     <div id="tabs" role="tablist" aria-label="Cosa mostrare sulla mappa">
       <button role="tab" data-t="piste" aria-selected="true">Tutto</button>
@@ -410,7 +411,7 @@ function pick(ev){if(ev.button!==0||ride)return;const r=renderer.domElement.getB
 let tab='piste';
 function buildUI(){
   $('views').innerHTML=D.views.map((v,i)=>`<button class="chip${i===(HV&&D.views[+HV]?+HV:0)?' on':''}" data-v="${i}">${esc(VN(v.n))}${(v.subL||v.sub)?' <small>'+esc(v.subL||v.sub)+'</small>':''}</button>`).join('');
-  $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('views').children)x.classList.toggle('on',x===b);setV2d(false);goView(D.views[+b.dataset.v])};
+  $('views').onclick=$('ovb').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of [...$('views').children,...$('ovb').children])x.classList.toggle('on',x===b);setV2d(false);goView(D.views[+b.dataset.v])};placeOv();
   const cnt={blu:0,rossa:0,nera:0,verde:0};for(const p of PL)if(p.named||p.len>=150)cnt[p.d]++;
   $('dfc').innerHTML=Object.keys(cnt).filter(k=>cnt[k]).map(k=>`<button class="chip" aria-pressed="true" data-d="${k}"><i style="background:${DC[k]}"></i>${{blu:'Blu',rossa:'Rosse',nera:'Nere',verde:'Verdi'}[k]} ${cnt[k]}</button>`).join('');
   $('dfc').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;vis[k]=!vis[k];b.setAttribute('aria-pressed',vis[k]);for(const p of PL)if(p.d===k)for(const l of p.lines)l.visible=vis[k];if(arrowMats[k])arrowMats[k].userData.obj.visible=vis[k];renderList();dirty=true};
@@ -483,6 +484,8 @@ function openLift(l){selectObj({t:'l',o:l});const sv=[...l.servesSet].filter(p=>
   $('det').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPiste(PL[+b.dataset.p]));focusPts([[l.a[0],l.a[1]],[l.b[0],l.b[1]]])}
 function openPoi(r){selectObj({t:'r',o:r});showDet(head(r.ty.toUpperCase(),'#8a5a2b',`<span class="ico" style="background:var(--rif)">${FORK.replace('<svg','<svg width="20" height="20"')}</span>`,r.n,`Quota ${fmt(r.p[2]||0)} m`)+(r.web&&r.web.length?r.web.map(w=>`<p><a href="${esc(w)}" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,''))}</a></p>`).join(''):'')+`<p class="note">Fonte: OpenStreetMap e Overture Maps. Orari e accessibilità da verificare con il locale.</p>`);focusPts([[r.p[0],r.p[1]]],700)}
 function openPark(k){selectObj({t:'k',o:k});showDet(head('PARCHEGGIO','#1f5fbf','<span class="ico" style="background:var(--park)">P</span>',k.n==='Parcheggio'?'Parcheggio vicino a '+k.near:k.n,`${fmt(k.dm)} m dalla partenza di ${esc(k.near)}`)+`<div class="kv"><div><small>Posti</small><b>${k.cap?esc(k.cap):'non indicati'}</b></div><div><small>Posti disabili</small><b>${k.dis?esc(k.dis):'non indicati'}</b></div></div><p class="note">Fonte: OpenStreetMap. "Non indicati" vuol dire che la mappa non li riporta, non che manchino.</p>`);focusPts([[k.p[0],k.p[1]]],700)}
+// Dall'alto e Panoramica: sempre accanto al nome del comprensorio (nella mappa nel sito, in testa ai pulsanti)
+function placeOv(){const vb=$('views'),ob=$('ovb');if(!vb||!ob)return;const emb=document.documentElement.classList.contains('emb');const bs=['Panoramica','Tutta la zona'].map(n=>[...vb.children,...ob.children].find(x=>x.dataset.v!=null&&D.views[+x.dataset.v]&&D.views[+x.dataset.v].n===n)).filter(Boolean);bs.forEach(b=>b.classList.add('ov'));if(emb)bs.slice().reverse().forEach(b=>vb.prepend(b));else bs.forEach(b=>ob.appendChild(b))}
 // nomi delle viste mostrati: la vista d'insieme si chiama Panoramica
 function VN(n){return n==='Tutta la zona'?'Panoramica':n==='Panoramica'?'Dall’alto':n}
 async function loadFar(){
@@ -547,7 +550,7 @@ async function loadFar(){
     const SKI='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M3 20l18-8M14 4l-4 9 5 2"/></svg>';
     const short=n=>{let t=n;for(const sep of ['/',' (',' - ']){if(t.length<=26)break;const i=t.indexOf(sep);if(i>4)t=t.slice(0,i)}return t};
     for(const c of fj.comp){const L=addLabel('cmp','<span class="cp" title="'+esc(c.n)+'"><i>'+SKI+'</i>'+esc(short(c.n))+'</span>',[c.p[0],hFar(c.p[0],c.p[1])+60,c.p[1]],58,{t:'c',o:c},0,1e9);L.far=true;L.e.onclick=()=>openComp(c)}
-    {const L=addLabel('cmp','<span class="cp"><i>'+SKI+'</i>'+esc(short(D.title))+'</span>',[0,hAt(0,0)+450,0],120,null,9000,1e9);L.e.onclick=()=>{$('views').querySelector('[data-v="1"]').click()}}
+    {const L=addLabel('cmp','<span class="cp"><i>'+SKI+'</i>'+esc(short(D.title))+'</span>',[0,hAt(0,0)+450,0],120,null,9000,1e9);L.e.onclick=()=>{const b0=$('views').querySelector('.chip:not(.ov)');if(b0)b0.click()}}
     for(const k of fj.peaks)addLabel('peak','<span class="pk2">'+esc(k.n)+'<br>'+fmt(k.e)+' m</span>',[k.p[0],hFar(k.p[0],k.p[1])+40,k.p[1]],22,null,0,75000).far=true;
     for(const t of fj.towns)addLabel('vil','<span class="vl'+(t[1]>=15000?' big':'')+'">'+esc(t[0])+'</span>',[t[2][0],hFar(t[2][0],t[2][1])+30,t[2][1]],t[1]>=15000?18:8,null,0,t[1]>=15000?110000:t[1]>=6000?40000:18000).far=true;
     for(const k of fj.lakes)addLabel('lk','<span class="lk">'+esc(k[0])+'</span>',[k[1][0],hFar(k[1][0],k[1][1])+20,k[1][1]],14,null,0,90000).far=true;
@@ -560,13 +563,13 @@ async function loadFar(){
     controls.maxDistance=150000;camera.far=420000;scene.fog=new THREE.Fog(0xdde8f3,30000,170000);camera.updateProjectionMatrix();
     const FV=fj.views||[{n:'Tutto il Trentino',cam:[14000,34000,42000],tg:[-9000,1200,-24000]},{n:'Dolomiti',cam:[42000,14000,-30000],tg:[33000,2200,-52000]},{n:'Brenta e Adamello',cam:[-4000,11000,-14000],tg:[-30000,2300,-30000]}];FV.splice(0,FV.length,...FV.filter(f=>/^Tutta la zona/.test(f.n)));
     {const O=fj.O;for(const f of FV){const tz=/^Tutta la zona/.test(f.n);if(tz){const LF=D.lifts||[],hy=LF.length?LF.reduce((t,l)=>t+(l.a[2]+l.b[2])/2,0)/LF.length:f.tg[1],dx=f.cam[0]-f.tg[0],dz=f.cam[2]-f.tg[2],k=.55;let cx=0,cz=0;{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ad=q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])};(D.pistes||[]).forEach(p=>(p.segs||[]).forEach(g=>g.forEach(ad)));if(x0>x1)LF.forEach(l=>{ad(l.a);ad(l.b)});if(x0<=x1){cx=(x0+x1)/2;cz=(z0+z1)/2}}D.views.push({n:'Tutta la zona',sub:'',cam:[cx+dx*k,hy+(f.cam[1]-f.tg[1])*k,cz+dz*k],tg:[cx,hy,cz]})}else D.views.push({n:f.n,sub:'',cam:[f.cam[0]-O[0],f.cam[1],f.cam[2]-O[1]],tg:[f.tg[0]-O[0],f.tg[1],f.tg[2]-O[1]]})}}
-    const vb=$('views');D.views.slice(-FV.length).forEach((v,j)=>{const b=document.createElement('button');b.className='chip';b.dataset.v=D.views.length-FV.length+j;b.innerHTML=esc(VN(v.n));vb.appendChild(b)});
+    const vb=$('views');D.views.slice(-FV.length).forEach((v,j)=>{const b=document.createElement('button');b.className='chip';b.dataset.v=D.views.length-FV.length+j;b.innerHTML=esc(VN(v.n));vb.appendChild(b)});placeOv();
     $('sub').textContent+=` · intorno ${fj.comp.length} altri comprensori`;
     if(document.documentElement.classList.contains('emb')&&!window.__tch){const tb=[...vb.children].find(x=>x.dataset.v!=null&&D.views[+x.dataset.v]&&/^Tutta la zona/.test(D.views[+x.dataset.v].n));if(tb)tb.click()}
     setMode(MODE);st.textContent='Montagne intorno caricate'+(fj.title?': '+fj.title:'');setTimeout(()=>st.classList.add('off'),1800);dirty=true;
   }catch(e){console.error(e);st.textContent='Non riesco a caricare le montagne intorno.';setTimeout(()=>st.classList.add('off'),4000)}
 }
-function openComp(c){if(c&&c.s===slug){window.__tch=1;const b0=$('views').querySelector('.chip');if(b0)b0.click();return}if(c&&c.s&&(typeof H3D==='undefined'||H3D[c.s])){if(document.documentElement.classList.contains('emb')&&parent!==window){parent.postMessage({t:'goComp',s:c.s},location.origin);return}location.replace('sci3d.html#'+c.s);location.reload();return}selectObj({t:'c',o:c});const url='index.html#mappa='+c.s;
+function openComp(c){if(c&&c.s===slug){window.__tch=1;const b0=$('views').querySelector('.chip:not(.ov)');if(b0)b0.click();return}if(c&&c.s&&(typeof H3D==='undefined'||H3D[c.s])){if(document.documentElement.classList.contains('emb')&&parent!==window){parent.postMessage({t:'goComp',s:c.s},location.origin);return}location.replace('sci3d.html#'+c.s);location.reload();return}selectObj({t:'c',o:c});const url='index.html#mappa='+c.s;
   showDet(head('COMPRENSORIO','#1f8f3a','<span class="ico" style="background:#1f8f3a">'+'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 20l18-8M14 4l-4 9 5 2"/></svg></span>',c.n,'')+
   `<div class="acts"><button class="btn pr" id="cgo">⌖ Vola qui</button><a class="btn" id="cmap" href="${url}" style="text-decoration:none;color:inherit">Apri la mappa</a></div><p class="dsum">Sulla mappa 3D vedi piste e impianti di questo comprensorio come sono su OpenStreetMap. La scheda completa, con rifugi, piste e impianti, è nella mappa del comprensorio sul sito.</p><p class="note">Fonte: OpenStreetMap. Mappa non ufficiale: verifica aperture e piste sui canali della stazione.</p>`);
   $('cgo').onclick=()=>focusPts([[c.bb[0],c.bb[1]],[c.bb[2],c.bb[3]]]);$('cmap').onclick=()=>{try{sessionStorage.setItem('spt-nav','mappa='+c.s)}catch(e){}};focusPts([[c.bb[0],c.bb[1]],[c.bb[2],c.bb[3]]])}
