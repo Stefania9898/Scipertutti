@@ -1,7 +1,7 @@
 /* Sci per Tutti – service worker: conserva nel browser una copia dei file del sito
    (mappe, dati, immagini) per aprirli all'istante alle visite successive.
    Nessun dato personale: solo i file pubblici del sito. */
-const VER = 'spt-1';
+const VER = 'spt-2'; // cambiare quando si sostituiscono immagini o rilievi già pubblicati
 const MAX = 400; // file al massimo in cache, poi si tolgono i più vecchi
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -27,6 +27,16 @@ async function swr(e) {
   return net;
 }
 
+/* immagini e rilievi (non cambiano): dalla cache senza riscaricarli */
+async function cacheFirst(e) {
+  const c = await caches.open(VER);
+  const hit = await c.match(e.request);
+  if (hit) return hit;
+  const r = await fetch(e.request);
+  if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone()).then(() => trim(c)).catch(() => {});
+  return r;
+}
+
 /* pagine: prima la rete (contenuti sempre aggiornati), la cache solo se manca la connessione */
 async function netFirst(e) {
   const c = await caches.open(VER);
@@ -47,5 +57,7 @@ self.addEventListener('fetch', e => {
   if (q.mode === 'navigate') { e.respondWith(netFirst(e)); return; }
   const same = u.origin === self.location.origin;
   const data3d = u.hostname === 'stefania9898.github.io';
+  const img = /\.(jpe?g|png|webp)$/i.test(u.pathname);
+  if ((same || data3d) && img) { e.respondWith(cacheFirst(e)); return; }
   if (same || data3d) e.respondWith(swr(e));
 });
