@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Genera una pagina vera per ogni comprensorio (es. /pila) a partire da index.html.
 
-index.html resta la fonte unica: si modifica solo quello, poi si rilancia
+La fonte unica è _build/src.html: si modifica solo quella, poi si rilancia
     python3 _build/build.py
-che rigenera assets/app.js, assets/fonts.css, assets/osm/*.json, le pagine
+che rigenera index.html (home leggera), assets/app.js, assets/fonts.css, assets/osm/*.json, le pagine
 <slug>.html, sitemap.xml e robots.txt.
 """
 import hashlib, html, json, os, re, subprocess, datetime
@@ -17,8 +17,9 @@ def P(*a): return os.path.join(ROOT, *a)
 def h8(b): return hashlib.sha1(b.encode()).hexdigest()[:10]
 def esc(x): return html.escape(str(x), quote=True)
 
-src = open(P("index.html"), encoding="utf-8").read()
-subprocess.run(["node", P("_build", "extract.js"), P("index.html"), "/tmp/spt_list.json"], check=True)
+SRC = P("_build", "src.html")
+src = open(SRC, encoding="utf-8").read()
+subprocess.run(["node", P("_build", "extract.js"), SRC, "/tmp/spt_list.json"], check=True)
 LIST = json.load(open("/tmp/spt_list.json", encoding="utf-8"))
 
 os.makedirs(P("assets", "osm"), exist_ok=True)
@@ -51,6 +52,11 @@ def kmtxt(km):
     if not km: return ""
     k = ("%.1f" % km).rstrip("0").rstrip(".").replace(".", ",")
     return k + " km di piste"
+
+# home: stessa pagina, ma codice e dati in file separati (in cache tra le pagine)
+home = page.replace("</head>", f"<link rel=\"stylesheet\" href=\"assets/fonts.css?v={FV}\">\n</head>", 1)
+home = home.replace("%%APP%%", f"<script>window.__AV={json.dumps(AV)};</script><script src=\"assets/app.js?v={AV}\"></script>", 1)
+open(P("index.html"), "w", encoding="utf-8").write(home)
 
 done = []
 for c in LIST:
@@ -103,5 +109,5 @@ today = datetime.date.today().isoformat()
 urls = [SITE, SITE + "percorsi"] + [SITE + fn for fn in sorted(done)]
 open(P("sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
-open(P("robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+open(P("robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /_build/\n\nSitemap: {SITE}sitemap.xml\n")
 print("pagine:", len(done), "· app.js", AV, "· fonts", FV)
